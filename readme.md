@@ -87,6 +87,10 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Final prep for 0.0.2 release
     - Fixed bug where "locked door names" was being initialized as a list and not a set
     - Fixed Warp Station Skips + Bonus Doors option putting (nearly) entire game in sphere 1 (probably)
+- 11/2/26
+    - Begin building enemy ability shuffle (rules need finalizing, no patching yet)
+    - Fix UFO logic for 2-3 1up
+    - Updated 7-5 Cannon logic again to require Fire AND Burning on normal logic (so the Player can use their preference)
 
 
 ## Credits and Shout-Outs
