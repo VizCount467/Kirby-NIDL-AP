@@ -4,11 +4,13 @@ from typing import Any, ClassVar
 import pkgutil, os
 # Imports of base Archipelago modules must be absolute.
 from worlds.AutoWorld import World
+from BaseClasses import MultiWorld
 
 # Imports of your world's files must be relative.
 from . import items, locations, regions, rules, web_world, rom
+from .regions import ENEMY_ABILITY_MAP
 from . import options as kirbynidl_options  # rename due to a name conflict with World.options
-
+import copy
 
 
 class KirbyNIDLWorld(World):
@@ -41,6 +43,11 @@ class KirbyNIDLWorld(World):
     #In NiDL, we can just use the region representing the World 1 OW
     origin_region_name = "Vegetable Valley"
 
+    #Invoking the init here to add the enemy ability map to the world object, so that it is accessible everywhere
+    def __init__(self, multiworld: MultiWorld, player: int):
+        super().__init__(multiworld, player)
+        self.enemy_ability_map = copy.deepcopy(ENEMY_ABILITY_MAP)
+
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.
     # For better structure and readability, we have put each of these in their own file, and we invoke them here
@@ -71,7 +78,8 @@ class KirbyNIDLWorld(World):
         return self.options.as_dict(
             'death_link',
             "pieces_in_pool", "req_pieces_num", "req_pieces_prc", 
-            "warp_station_skips","advanced_logic",
+            "warp_station_skips", "enemy_ability_shuffle",
+            "advanced_logic",
             "lock_bonus_doors", "lock_copy_abilities", 
             "starting_vitality","max_vitality"
         )

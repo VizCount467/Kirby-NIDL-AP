@@ -32,6 +32,12 @@ class WarpStationSkips(Toggle):
     Does not affect boss progression. Does not allow backtracking to lower-numbered worlds"""
     display_name = 'Warp Station Skips'
 
+class EnemyAbilityShuffle(Toggle):
+    """Randomizes the abilities given by all enemies in the game, including midbosses and midboss/boss projectiles.
+    Each ability is guaranteed to appear at least once from a renewable source.
+    The Light ability is not randomized. The UFO ability and UFO enemy are not considered in Logic."""
+    display_name = 'Enemy Ability Shuffle'
+
 class AdvancedLogic(Toggle):
     """Incorporates various difficult, obscure, or unintuitive tricks into item placement logic. Check game page for more info"""
     display_name = 'Advanced Logic'
@@ -71,6 +77,7 @@ class KirbyNIDLOptions(PerGameCommonOptions):
     req_pieces_num: ReqNumStarRod
     req_pieces_prc: ReqPrcStarRod
     warp_station_skips: WarpStationSkips
+    enemy_ability_shuffle: EnemyAbilityShuffle
     advanced_logic: AdvancedLogic
     lock_bonus_doors: LockBonusDoors
     lock_copy_abilities: LockCopyAbilities

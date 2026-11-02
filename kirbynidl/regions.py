@@ -84,6 +84,70 @@ ENEMY_LIST_INDEXED = [
     'Whispy Woods Apple',
 ]
 
+#Enemies, but only the ones that can be found repeatedly in normal levels
+ENEMY_LIST_RENEWABLE = [
+    'Drop Star',
+    'Waddle Dee',
+    #'Parasol Waddle Dee', #Identical to Parasol
+    'Pengy',
+    'Bomber',
+    'Sparky',
+    'Sword Knight',
+    'Blade Knight',
+    'Needlous',
+    'Parasol',
+    'Rocky',
+    'Sir Kibble',
+    'Cappy Cap',
+    'Capless Cappy',
+    #'Cool Spook', #Always Light
+    'Kabu',
+    'Twister',
+    'Starman',
+    'Hot Head',
+    'Poppy Bros. Jr.',
+    # 'Poppy Bros. Jr. Roller (Apple)',
+    # 'Poppy Bros. Jr. Roller (Tomato)', #All 3 are the same dude
+    'Poppy Bros. Jr. Apple',
+    'Wheelie',
+    'Flamer',
+    'Noddy',
+    'Chilly',
+    'Waddle Doo',
+    #'Parasol Waddle Doo', #Identical to Parasol
+    'Bronto Burt',
+    'Twizzy',
+    'Squishy',
+    'Bubbles',
+    'Glunk',
+    'Slippy',
+    'Blipper',
+    'Gip',
+    'Broom Hatter',
+    'Laser Ball',
+    'Coconut',
+    'Coner',
+    'Bonkers',
+    'Poppy Bros. Sr.',
+    'Bugsy',
+    'Bonkers Coconut',
+    'Poppy Bros. Sr. Bomb',
+    'Bugsy Ladybug',
+    'Grand Wheelie',
+    'Fire Lion',
+    'Phan Phan',
+    'Grand Wheelie Wheelie',
+    'Phan Phan Apple',
+    'Mr. Frosty',
+    'Mr. Tick-Tock',
+    'Mr. Frosty Ice Block',
+    'Mr. Tick-Tock Note',
+    'Axe Knight',
+    'Mace Knight',
+    'Trident Knight',
+    'Javelin Knight',
+]
+
 ENEMY_ABILITY_MAP = {
     'Drop Star' : ['None',0x0873F670,0], #0:Ability (text), 1:ROM VALUE ADR, 2: Index / ID.
     'Mr. Bright Laser Star' : ['Fire',0x0873F69C,0],
@@ -281,6 +345,10 @@ def create_all_regions(world: KirbyNIDLWorld) -> None:
     #Create the special "Warp Station" region if the option for it is on
     if world.options.warp_station_skips:
         world.multiworld.regions.append(Region('Warp Star Station', world.player, world.multiworld))
+    #Create a region for each renewable enemy if the enemy ability shuffle Option is on
+    if world.options.enemy_ability_shuffle:
+        for e in ENEMY_LIST_RENEWABLE:
+            world.multiworld.regions.append(Region(e, world.player, world.multiworld))
 
 def connect_regions(world: KirbyNIDLWorld) -> None:
     #Connections to region are made by the region.connect helper function
@@ -326,6 +394,18 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
             w_current = world.get_region(world_name)
             w_current.connect(ws_region, world_name + ' Warp Station Door', lambda state, wn = world_name: state.has(wn+ ' Warp Station Key', world.player))
             ws_region.connect(w_current, world_name + ' Warp Station Exit Door', lambda state, wn = world_name: state.has(wn + ' Warp Station Key', world.player))
+
+    #Connect each enemy region to its level region if enemy ability shuffle is on
+    if world.options.enemy_ability_shuffle:
+        for e in ENEMY_LIST_RENEWABLE:
+            e_region = world.get_region(e)
+            for i, w in enumerate(ENEMIES_IN_LEVEL):
+                for j,l in enumerate(w):
+                    l_region = world.get_region(f'{WORLD_NAMES_INDEXED[i]} {j}')
+                    if e in l:
+                        l_region.connect(e_region,f'{WORLD_NAMES_INDEXED[i]} {j} {e}')
+                    
+
 
         
     

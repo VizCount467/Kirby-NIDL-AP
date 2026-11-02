@@ -16,7 +16,7 @@ from .items import ITEM_NAME_TO_ID, SIDE_DOORS_PER_WORLD, SIDE_DOOR_MAP
 import copy, logging, time
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.CRITICAL) #Set to CRITICAL for release
+logger.setLevel(logging.INFO) #Set to CRITICAL for release
 client_logger = logging.getLogger('Client') #This logger prints to the AP client window.
 
 ###DATA
@@ -58,7 +58,7 @@ LEVELS_PER_WORLD_INDEX = (4,5,6,6,6,6,6)
 BIGSWITCHES_PER_WORLD_INDEX = (0,0,2,3,4,6,2)
 #List of all abilities with their in-game ID and bit index. ie, list[1] = fire
 ABILITY_LIST_INDEXED = [
-    '','Fire','Spark','Cutter',
+    'None','Fire','Spark','Cutter',
     'Sword','Burning','Laser','Mike',
     'Wheel','Hammer','Parasol','Sleep',
     'Needle','Ice','Freeze','Hi-Jump',

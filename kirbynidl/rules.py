@@ -4,10 +4,13 @@ if TYPE_CHECKING:
     from .world import KirbyNIDLWorld
 #See locations for explanation of this boilerplate
 from .locations import LOCATION_TABLE_READABLE
-from .regions import WORLD_NAMES_INDEXED
+from .regions import WORLD_NAMES_INDEXED, ENEMY_LIST_RENEWABLE
+from .client import ABILITY_LIST_INDEXED
 
 from BaseClasses import CollectionState
 from worlds.generic.Rules import add_rule, set_rule
+
+import copy
 
 #Table of abilities mapped to the earliest world they can be obtained in the vanilla game
 ABILITY_AVAILABILITY_TABLE = {
@@ -58,8 +61,6 @@ ABILITIES_IN_MUSEUM = [
     set([])
 ]
 
-#lambda state: state.can_reach_region("Egypt", player)
-
 # In order for AP to generate an item layout that is actually possible for the player to complete,
 # we need to define rules for our Entrances and Locations.
 # NOTE: Regions do not have rules, the Entrances connecting them do!
@@ -79,29 +80,77 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
     # Using lambdas with boolean logic combos of state.has and state.has_all is standard
     #you can also AND rules together via add_rule(location,rule) once one rule is set, but this is actually slower and not recommended
 
+    #If enemy ability shuffle is ON, grab the enemy ability map from the world object and randomize it
+    if world.options.enemy_ability_shuffle:
+        #to start, set every ability in the map to "Unassigned"
+        for e in world.enemy_ability_map:
+             world.enemy_ability_map[e][0] = 'Unassigned'
+
+        #Rule 0: Cool Spook will always be Light
+        world.enemy_ability_map['Cool Spook'][0] = 'Light'
+
+        #Rule 1: For the sake of the 6-3 big switch, at least one of the following enemies must have Laser OR UFO assigned
+        ability_63 = world.random.choice(['Laser','UFO'])
+        enemy_63 = world.random.choice(['Poppy Bros. Jr.','Sir Kibble','Sword Knight','Laser Ball','Hot Head'])
+        world.enemy_ability_map[enemy_63][0] = ability_63
+
+        #Rule NOT: Since the 5-5 Cannon is possible with Burning alone, you can always bring burning to the room. No restrictions
+        #Rule 2: Every ability, including None, must appear at least once in the renewable sources
+        renewable_abilities = copy.copy(ABILITY_LIST_INDEXED)
+        renewable_enemies = copy.copy(ENEMY_LIST_RENEWABLE)
+        renewable_abilities.remove('Light') #Rule 0
+        renewable_abilities.remove('UFO') #Rule 3: UFO is not in logic, since it can't be carried between levels
+        if ability_63 == 'Laser':
+             renewable_abilities.remove('Laser') #All enemies in the 6-3 choice were themselves renewable, so Laser is already assigned
+        renewable_enemies.remove(enemy_63) #Already assigned to the enemy chosen for 6-3
+        init_renewable_enemies =  world.random.sample(renewable_enemies,len(renewable_abilities)) #Pick one enemy for each remaining ability
+        for e,a in zip(init_renewable_enemies,renewable_abilities):
+             world.enemy_ability_map[e][0] = a
+
+        #Now, with each ability guaranteed to exist once, find all the remaining unassigned slots and pick something random for them. This includes non-renewable Boss stuff
+        for e in world.enemy_ability_map:
+             if world.enemy_ability_map[e][0] == 'Unassigned':
+                world.enemy_ability_map[e][0] = world.random.choice(renewable_abilities)
+        #Finally, the entity/identity clause: certain enemy objects are the same enemy "character" and must share an ability to seem logical for the player
+        world.enemy_ability_map['Poppy Bros. Jr. Roller (Apple)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+        world.enemy_ability_map['Poppy Bros. Jr. Roller (Tomato)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+        world.enemy_ability_map['Parasol Waddle Dee'][0] = world.enemy_ability_map['Parasol'][0]
+        world.enemy_ability_map['Parasol Waddle Doo'][0] = world.enemy_ability_map['Parasol'][0]
+        world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
+
+    #Regardless of whether it was shuffled, now create a dictionary of sets to help with the assignment, ie ability_enemy_map['Fire'] = set('Hot Head','Flamer')
+    world.ability_enemy_map = dict()
+    for ability in ABILITY_LIST_INDEXED:
+        world.ability_enemy_map[ability] = set()
+    for e in world.enemy_ability_map:
+        world.ability_enemy_map[world.enemy_ability_map[e][0]].add(e)
+
+
     #Some helper functions for abilities. Needed since you can have an ability unlocked, but not be able to reach a world where you can access it
-    #req_pieces is a local variable to set "set all location rules" function. Hoping this is fine efficiency-wise. May not need it with new region-based function?
     def can_use_ability(state, world, ability):
-        #Short-circuit not having the ability unlocked at all
+        #Short-circuit not having the ability unlocked
         if not state.has(ability, world.player):
                 return False
-        if ABILITY_AVAILABILITY_TABLE[ability] == 1 or ability in ABILITIES_IN_ALL_WORLDS:
-                #W1 abilities are always available if unlocked. For abilities in all worlds, we can also short-circuit the logic
-                return True
-        else:
-                #Check if player has access to any world with ability
-                can_access_world = False
-                for i in range(7):
-                    if state.can_reach_region(WORLD_NAMES_INDEXED[i],world.player) and ability in ABILITIES_IN_WORLD[i]:
-                        can_access_world = True
-                        break
-                if can_access_world:
-                        return True
-                #Check the niche cases of W5 Tornado and W6 Wheel via Museum. W2 Freeze via Arena would also be here, but that's a W1 ability
-                if ability == 'Tornado' and state.has('Yogurt Yard Museum Key') and state.can_reach_region('Yogurt Yard'):
-                        return True
-                if ability == 'Wheel' and state.has('Orange Ocean Museum Key') and state.can_reach_region('Orange Ocean'):
-                        return True
+        #True if you can reach any enemy, represented by a region, that has the ability
+        return any([state.can_reach_region(e) for e in world.ability_enemy_table[ability]])
+        
+        # if ABILITY_AVAILABILITY_TABLE[ability] == 1 or ability in ABILITIES_IN_ALL_WORLDS:
+        #         #W1 abilities are always available if unlocked. For abilities in all worlds, we can also short-circuit the logic
+        #         return True
+        # else:
+        #         #Check if player has access to any world with ability
+        #         can_access_world = False
+        #         for i in range(7):
+        #             if state.can_reach_region(WORLD_NAMES_INDEXED[i],world.player) and ability in ABILITIES_IN_WORLD[i]:
+        #                 can_access_world = True
+        #                 break
+        #         if can_access_world:
+        #                 return True
+        #         #Check the niche cases of W5 Tornado and W6 Wheel via Museum. W2 Freeze via Arena would also be here, but that's a W1 ability
+        #         if ability == 'Tornado' and state.has('Yogurt Yard Museum Key') and state.can_reach_region('Yogurt Yard'):
+        #                 return True
+        #         if ability == 'Wheel' and state.has('Orange Ocean Museum Key') and state.can_reach_region('Orange Ocean'):
+        #                 return True
 
     def can_use_any_ability(state,world,ability_list):
         return any([can_use_ability(state,world,ability) for ability in ability_list])
@@ -153,7 +202,9 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_any_ability(state, world,  (
                         'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
                 )) 
-                or state.has('UFO',world.player)
+                or state.has('UFO',world.player) and can_use_any_ability(state, world,  (
+                        'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer'
+                ))
                 or can_use_ability(state, world, 'Throw')
                 )
         set_rule(world.get_location("Ice Cream Island 4 - Pep Drink (Laser Room 1)"),
@@ -179,7 +230,10 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_any_ability(state, world,  (
                         'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
                 )) 
-                or state.has('UFO',world.player)
+                #UFO and the ability to get the UFO in the level
+                or state.has('UFO',world.player) and can_use_any_ability(state, world,  (
+                 'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer'
+                ))
                 )
         set_rule(world.get_location("Ice Cream Island 4 - Pep Drink (Laser Room 1)"),
                 lambda state, : can_use_any_ability(state, world,  (
