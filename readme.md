@@ -91,6 +91,11 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Begin building enemy ability shuffle (rules need finalizing, no patching yet)
     - Fix UFO logic for 2-3 1up
     - Updated 7-5 Cannon logic again to require Fire AND Burning on normal logic (so the Player can use their preference)
+- 11/30/26
+    - Confirm AP 0.6.8 compatiblity 
+    - Finish enemy ability shuffle rules, confirm stable generation
+    - Add ability-less 4-4 wheel race to advanced logic
+    - Add writing of randomized ability table to spoiler log
 
 
 ## Credits and Shout-Outs

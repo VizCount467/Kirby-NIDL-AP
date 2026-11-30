@@ -149,7 +149,7 @@ ENEMY_LIST_RENEWABLE = [
 ]
 
 ENEMY_ABILITY_MAP = {
-    'Drop Star' : ['None',0x0873F670,0], #0:Ability (text), 1:ROM VALUE ADR, 2: Index / ID.
+    'Drop Star' : ['None',0x0873F670,0], #0:Ability (text), 1:ROM VALUE ADR, 2: Index / ID. Index needed to interpret data when we write the shuffled list to ROM
     'Mr. Bright Laser Star' : ['Fire',0x0873F69C,0],
     'Waddle Dee' : ['None',0x08740BE0,0],
     'Parasol Waddle Dee' : ['Parasol',0x08740C0C,0],
@@ -345,10 +345,9 @@ def create_all_regions(world: KirbyNIDLWorld) -> None:
     #Create the special "Warp Station" region if the option for it is on
     if world.options.warp_station_skips:
         world.multiworld.regions.append(Region('Warp Star Station', world.player, world.multiworld))
-    #Create a region for each renewable enemy if the enemy ability shuffle Option is on
-    if world.options.enemy_ability_shuffle:
-        for e in ENEMY_LIST_RENEWABLE:
-            world.multiworld.regions.append(Region(e, world.player, world.multiworld))
+    #Create a region for each renewable enemy. Required for ability logic, regardless if shuffle is on
+    for e in ENEMY_LIST_RENEWABLE:
+        world.multiworld.regions.append(Region(e, world.player, world.multiworld))
 
 def connect_regions(world: KirbyNIDLWorld) -> None:
     #Connections to region are made by the region.connect helper function
@@ -395,15 +394,14 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
             w_current.connect(ws_region, world_name + ' Warp Station Door', lambda state, wn = world_name: state.has(wn+ ' Warp Station Key', world.player))
             ws_region.connect(w_current, world_name + ' Warp Station Exit Door', lambda state, wn = world_name: state.has(wn + ' Warp Station Key', world.player))
 
-    #Connect each enemy region to its level region if enemy ability shuffle is on
-    if world.options.enemy_ability_shuffle:
-        for e in ENEMY_LIST_RENEWABLE:
-            e_region = world.get_region(e)
-            for i, w in enumerate(ENEMIES_IN_LEVEL):
-                for j,l in enumerate(w):
-                    l_region = world.get_region(f'{WORLD_NAMES_INDEXED[i]} {j}')
-                    if e in l:
-                        l_region.connect(e_region,f'{WORLD_NAMES_INDEXED[i]} {j} {e}')
+    #Connect each enemy region to its level region. Since this is the new backbone of ability checks, it must be done regardless if shuffle is on or not
+    for e in ENEMY_LIST_RENEWABLE:
+        e_region = world.get_region(e)
+        for i, w in enumerate(ENEMIES_IN_LEVEL):
+            for j,l in enumerate(w):
+                l_region = world.get_region(f'{WORLD_NAMES_INDEXED[i]} {j+1}')
+                if e in l:
+                    l_region.connect(e_region,f'{WORLD_NAMES_INDEXED[i]} {j+1} {e}')
                     
 
 

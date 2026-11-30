@@ -13,28 +13,28 @@ from worlds.generic.Rules import add_rule, set_rule
 import copy
 
 #Table of abilities mapped to the earliest world they can be obtained in the vanilla game
-ABILITY_AVAILABILITY_TABLE = {
-    'Beam' : 1,
-    'Spark' : 1,
-    'Fire' : 1,
-    'Cutter' : 1,
-    'Burning' : 1,
-    'Sword' : 1,
-    'Freeze' : 1,
-    'Needle' : 1,
-    'Crash' : 1,
-    'Laser' : 2,
-    'Hi-Jump' : 2,
-    'Parasol' : 2,
-    'Stone' : 2,
-    'Tornado' : 2,
-    'Wheel' : 2,
-    'Backdrop' : 3,
-    'Hammer' : 3,
-    'Ice' : 3,
-    'Ball' : 4,
-    'Throw' : 4
-}
+# ABILITY_AVAILABILITY_TABLE = {
+#     'Beam' : 1,
+#     'Spark' : 1,
+#     'Fire' : 1,
+#     'Cutter' : 1,
+#     'Burning' : 1,
+#     'Sword' : 1,
+#     'Freeze' : 1,
+#     'Needle' : 1,
+#     'Crash' : 1,
+#     'Laser' : 2,
+#     'Hi-Jump' : 2,
+#     'Parasol' : 2,
+#     'Stone' : 2,
+#     'Tornado' : 2,
+#     'Wheel' : 2,
+#     'Backdrop' : 3,
+#     'Hammer' : 3,
+#     'Ice' : 3,
+#     'Ball' : 4,
+#     'Throw' : 4
+# }
 
 ABILITIES_IN_ALL_WORLDS = set(['Fire','Spark','Cutter','Sword','Burning','Beam','Crash'])
 #If ability in ABILITIES_IN_ALL_WORLDS or ABILITY_AVAILABILITY_TABLE[ability] == 1
@@ -94,7 +94,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         enemy_63 = world.random.choice(['Poppy Bros. Jr.','Sir Kibble','Sword Knight','Laser Ball','Hot Head'])
         world.enemy_ability_map[enemy_63][0] = ability_63
 
-        #Rule NOT: Since the 5-5 Cannon is possible with Burning alone, you can always bring burning to the room. No restrictions
+        #Rule -1: Since the 5-5 Cannon is possible with Burning alone, you can always bring burning to the room. No restrictions
         #Rule 2: Every ability, including None, must appear at least once in the renewable sources
         renewable_abilities = copy.copy(ABILITY_LIST_INDEXED)
         renewable_enemies = copy.copy(ENEMY_LIST_RENEWABLE)
@@ -119,11 +119,13 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
 
     #Regardless of whether it was shuffled, now create a dictionary of sets to help with the assignment, ie ability_enemy_map['Fire'] = set('Hot Head','Flamer')
+    #This dictionary will still not contain non-renewable enemies (no ability_enemy_map['Fire'] -> Whispy Woods Apple)
     world.ability_enemy_map = dict()
     for ability in ABILITY_LIST_INDEXED:
         world.ability_enemy_map[ability] = set()
     for e in world.enemy_ability_map:
-        world.ability_enemy_map[world.enemy_ability_map[e][0]].add(e)
+        if e in ENEMY_LIST_RENEWABLE:
+                world.ability_enemy_map[world.enemy_ability_map[e][0]].add(e)
 
 
     #Some helper functions for abilities. Needed since you can have an ability unlocked, but not be able to reach a world where you can access it
@@ -131,8 +133,11 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         #Short-circuit not having the ability unlocked
         if not state.has(ability, world.player):
                 return False
-        #True if you can reach any enemy, represented by a region, that has the ability
-        return any([state.can_reach_region(e) for e in world.ability_enemy_table[ability]])
+        #For UFO, just check if it's unlocked
+        if ability == 'UFO':
+             return state.has('UFO',world.player)
+        #Otherwise, true if you can reach any enemy, represented by a region, that has the ability
+        return any([state.can_reach_region(e, world.player) for e in world.ability_enemy_map[ability]])
         
         # if ABILITY_AVAILABILITY_TABLE[ability] == 1 or ability in ABILITIES_IN_ALL_WORLDS:
         #         #W1 abilities are always available if unlocked. For abilities in all worlds, we can also short-circuit the logic
@@ -191,22 +196,46 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                         )
                 break
     #For all other location rules, there are no real patterns. So, everything will just be manual, I guess
-    ###LEVEL PICKUP LOGIC
+    ### ###LEVEL PICKUP LOGIC
+
+    ##WORLD 2
     set_rule(world.get_location("Ice Cream Island 3 - Tomato (UFO Room)"),
              lambda state, : can_use_any_ability(state, world,  (
                  'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer'
              )))
-    
-    if world.options.advanced_logic:
+
+    ##2-3 CAVE CEILING
+    if world.options.advanced_logic and not world.options.enemy_ability_shuffle: #Break ceiling. Can use UFO or Throw
         set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
-                lambda state, : can_use_any_ability(state, world,  (
-                        'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
-                )) 
-                or state.has('UFO',world.player) and can_use_any_ability(state, world,  (
-                        'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer'
-                ))
-                or can_use_ability(state, world, 'Throw')
-                )
+                        lambda state, : can_use_any_ability(state, world,  (
+                                'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
+                        )) 
+                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)")
+                        or can_use_ability(state, world, 'Throw')
+                        )
+    if world.options.advanced_logic and not world.options.enemy_ability_shuffle: #Basic Logic Removes Throw as an option
+        set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
+                        lambda state, : can_use_any_ability(state, world,  (
+                                'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
+                        )) 
+                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)")
+                        )
+    if world.options.advanced_logic and world.options.enemy_ability_shuffle: #With ability shuffle, UFO is not garaunteed. Remove it
+        set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
+                        lambda state, : can_use_any_ability(state, world,  (
+                                'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
+                        )) 
+                        or can_use_ability(state, world, 'Throw') 
+                        )
+    if not world.options.advanced_logic and world.options.enemy_ability_shuffle: #No UFO, No Throw
+        set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
+                        lambda state, : can_use_any_ability(state, world,  (
+                                'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
+                        ))
+                        )               
+
+    ##2-4 LASER ROOM
+    if world.options.advanced_logic:    
         set_rule(world.get_location("Ice Cream Island 4 - Pep Drink (Laser Room 1)"),
                 lambda state, : can_use_any_ability(state, world,  (
                         'Beam','Spark','Fire','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Ice','Throw'
@@ -226,15 +255,6 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 or can_use_ability(state,world,'Cutter')
                 )
     else:
-        set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
-                lambda state, : can_use_any_ability(state, world,  (
-                        'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
-                )) 
-                #UFO and the ability to get the UFO in the level
-                or state.has('UFO',world.player) and can_use_any_ability(state, world,  (
-                 'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer'
-                ))
-                )
         set_rule(world.get_location("Ice Cream Island 4 - Pep Drink (Laser Room 1)"),
                 lambda state, : can_use_any_ability(state, world,  (
                         'Beam','Spark','Fire','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Ice','Throw'
@@ -247,12 +267,13 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_any_ability(state, world,  (
                         'Beam','Spark','Fire','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Ice','Throw'
                 )))
-
     set_rule(world.get_location("Ice Cream Island 4 - 1up (Laser Room 4)"),
             lambda state, : can_use_any_ability(state, world,  (
                 'Beam','Spark','Fire','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Ice','Throw','Wheel'
             )))
-    if not world.options.advanced_logic: #following checks can be obtained with no abilities by use of double star
+
+    ##2-5 Metal Block Room
+    if not world.options.advanced_logic: #following checks can be obtained with no abilities by use of double star. So, rules for basic logic only
         set_rule(world.get_location("Ice Cream Island 5 - 1up (Metal Blocks 1)"),
                 lambda state, : can_destroy_metal_side(state,world)
                 or can_use_ability(state,world,'Throw')
@@ -271,39 +292,49 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_any_ability(state, world,  (
                         'Burning','Tornado'
                 )))
-    
+
+    ###WORLD 3
     set_rule(world.get_location("Butter Building 5 - Tomato (Stake Room 1)"),
             lambda state, : can_pound_stake(state,world))
     set_rule(world.get_location("Butter Building 5 - 1up (Stake Room 2)"),
             lambda state, : can_pound_stake(state,world))
-    
+
+    ###WORLD 4
     set_rule(world.get_location("Grape Garden 3 - 1up (Cannon Reward)"),
             lambda state, : can_light_fuse(state,world))
-    set_rule(world.get_location("Grape Garden 4 - 1up (Wheel Race)"),
-            lambda state, : can_use_ability(state, world,  'Wheel'))
+    if not world.options.advanced_logic: #You can not blow up the bomb and get it by inhaling. However, this is unintuitive. 
+        set_rule(world.get_location("Grape Garden 4 - 1up (Wheel Race)"),
+                lambda state, : can_use_ability(state, world,  'Wheel'))
     set_rule(world.get_location("Grape Garden 5 - 1up (Burning Room Bottom)"),
             lambda state, : can_use_ability(state, world,  'Burning'))
     set_rule(world.get_location("Grape Garden 6 - 1up (Stake Room)"),
             lambda state, : can_pound_stake(state,world))
 
+    ###WORLD 5
     set_rule(world.get_location("Yogurt Yard 3 - Tomato (Stake Room Left)"),
             lambda state, : can_pound_stake(state,world))
     set_rule(world.get_location("Yogurt Yard 3 - 1up (Stake Room Right)"),
             lambda state, : can_pound_stake(state,world))
+
+    ##5-4 Spike Tunnel. Advanced Logic adds Tornado
     if world.options.advanced_logic:
         set_rule(world.get_location("Yogurt Yard 4 - 1up (Spike Tunnel)"),
                 lambda state, : can_use_any_ability(state, world,  ('Burning','Tornado')))
     else:
         set_rule(world.get_location("Yogurt Yard 4 - 1up (Spike Tunnel)"),
                 lambda state, : can_use_ability(state, world,  'Burning'))
+        
     set_rule(world.get_location("Yogurt Yard 6 - 1up (Big Switch Room Left)"),
             lambda state, : can_use_ability(state, world,  'Hammer'))
 
+    ###WORLD 6
     set_rule(world.get_location("Orange Ocean 1 - 1up (Metal Blocks)"),
             lambda state, : can_destroy_metal_side(state,world)
             or can_use_ability(state,world,'Throw')
             )
-    if not world.options.advanced_logic: #another set where a double star makes them obtainable without abilities
+
+    ##6-3 Big Switch Area
+    if not world.options.advanced_logic: #Double Star to break the metal blocks on Advanced Logic makes these all free without abilities
         set_rule(world.get_location("Orange Ocean 3 - Pep Drink (Bonkers Room)"),
                 lambda state, : can_destroy_metal_side(state,world)
                 or can_use_ability(state,world,'Throw')
@@ -316,17 +347,28 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_destroy_metal_side(state,world)
                 or can_use_ability(state,world,'Throw')
                 )
+        
     set_rule(world.get_location("Orange Ocean 4 - 1up (Beam Bomb Block 1)"),
             lambda state, : can_use_ability(state, world,  'Beam'))
     set_rule(world.get_location("Orange Ocean 4 - 1up (Beam Bomb Block 2)"),
             lambda state, : can_use_ability(state, world,  'Beam'))
     set_rule(world.get_location("Orange Ocean 4 - 1up (Beam Bomb Block 3)"),
             lambda state, : can_use_ability(state, world,  'Beam'))
-    if not world.options.advanced_logic: #double star
+
+    ##6-6 Metal Blocks
+    if not world.options.advanced_logic and not world.options.enemy_ability_shuffle: #On advanced logic, double star to break the metal blocks, free with no abilities
         set_rule(world.get_location("Orange Ocean 6 - 1up (Upper Path Metal Blocks)"),
                 lambda state, : can_destroy_metal_side(state,world)
                 or state.has('UFO',world.player)
                 )
+    if not world.options.advanced_logic and world.options.enemy_ability_shuffle: #Ability shuffle removes option to use UFO
+        set_rule(world.get_location("Orange Ocean 6 - 1up (Upper Path Metal Blocks)"),
+                lambda state, : can_destroy_metal_side(state,world)
+                )
+
+    ###WORLD 7
+
+    ##7-1 Laser Room
     if world.options.advanced_logic: #advanced logic enables cutter and wheel
         set_rule(world.get_location("Rainbow Resort 1 - 1up (Laser Room)"),
                 lambda state, : can_use_any_ability(state, world,  (
@@ -337,8 +379,9 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                    lambda state, : can_use_any_ability(state, world,  (
                            'Beam','Spark','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Throw'
                    )))
-        #7-5 Cannon: On base logic, Fire AND Burning; player can use whichever they're best at. On Advanced, either, and also Crash
-    if not world.options.advanced_logic:
+        
+    ##7-5 Cannon:  
+    if not world.options.advanced_logic: #On base logic, Fire AND Burning; player can use whichever they're best at.
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 1)"),
                 lambda state, : can_use_ability(state, world,  'Fire') and can_use_ability(state, world,  'Burning'))
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 2)"),
@@ -349,7 +392,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_ability(state, world,  'Fire') and can_use_ability(state, world,  'Burning'))
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 5)"),
                 lambda state, : can_use_ability(state, world,  'Fire') and can_use_ability(state, world,  'Burning'))
-    else:
+    else: #On Advanced, assumed to be able to use fire OR Burning, or even Crash
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 1)"),
                 lambda state, : can_use_any_ability(state, world, ('Fire','Crash','Burning')))
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 2)"),
@@ -361,12 +404,20 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         set_rule(world.get_location("Rainbow Resort 5 - 1up (Cannon Reward 5)"),
                 lambda state, : can_use_any_ability(state, world, ('Fire','Crash','Burning')))
 
-    ###BIG SWITCH LOGIC
-    #Technically, the 4-6 big switch is free if you know where it is, but no new player would find it without the intended strat
+
+
+
+    ### ###BIG SWITCH LOGIC
+
+    ###WORLD 4
+    #Light is never shuffled, this rule is always true
     set_rule(world.get_location("Grape Garden 6 - Big Switch"),
         lambda state, : state.has("Light", world.player)
         )
-    if world.options.advanced_logic:
+
+    ###WORLD 5
+    ##5-5 Cannon
+    if world.options.advanced_logic and not world.options.enemy_ability_shuffle:
         set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
                 lambda state, : 
                 #Condition 1: any fuse lighter (that's not Crash) and Hi-Jump
@@ -381,7 +432,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 ))
                 )
         )
-    else:
+    elif not world.options.advanced_logic and not world.options.enemy_ability_shuffle: #Basic Logic removes Parasol to break the blocks
         set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
                 lambda state, : 
                 (can_use_any_ability(state, world, ('Fire','Laser')) and can_use_ability(state, world, 'Hi-Jump')
@@ -393,39 +444,148 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 ))
                 )
         )
-    set_rule(world.get_location("Yogurt Yard 6 - Big Switch"),
-            lambda state, : can_use_ability(state, world,  'Hammer'))
-    
+    elif world.options.enemy_ability_shuffle:
+        if not world.options.advanced_logic:
+                #Case 1. A fuse lighter is on the Hot Head. Bring in a block breaker, clear the blocks, then use the Hot Head's ability. Note that in ALL cases, burning access is a valid rule
+                if world.enemy_ability_map['Hot Head'][0] in ('Fire','Laser','Crash'):
+                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                                lambda state, : 
+                                (can_use_ability(state, world, 'Burning')
+                                ) or
+                                (can_use_ability(state,world,world.enemy_ability_map['Hot Head'][0]) and can_use_any_ability(state,world,(
+                                        'Spark','Sword','Freeze','Needle','Hammer','Throw'
+                                ))
+                                )
+                        )
+                #Case 2. Hi-Jump is in the room. Use a fuse lighter and then Hi-Jump to quickly get to the cannon
+                elif world.enemy_ability_map['Hot Head'][0] == 'Hi-Jump' or world.enemy_ability_map['Starman'][0] == 'Hi-Jump':
+                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                                lambda state, : 
+                                (can_use_ability(state, world, 'Burning')
+                                ) or
+                                (can_use_ability(state,world,'Hi-Jump') and can_use_any_ability(state,world,(
+                                        'Fire','Laser'
+                                ))
+                                )
+                        )
+                #Case 3. Neither a fuse lighter nor Hi-Jump in the room; you must use burning
+                else:
+                     set_rule(world.get_location("Yogurt Yard 5 - Big Switch"), lambda state, : can_use_ability(state, world,  'Burning'))
+                     
+        if world.options.advanced_logic: #Advanced Logic adds Parasol as a Block Breaker 
+                if world.enemy_ability_map['Hot Head'][0] in ('Fire','Laser','Crash'):
+                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                                lambda state, : 
+                                (can_use_ability(state, world, 'Burning')
+                                ) or
+                                (can_use_ability(state,world,world.enemy_ability_map['Hot Head'][0]) and can_use_any_ability(state,world,(
+                                        'Spark','Sword','Freeze','Needle','Hammer','Throw','Parasol'
+                                ))
+                                )
+                        )
+                elif world.enemy_ability_map['Hot Head'][0] == 'Hi-Jump' or world.enemy_ability_map['Starman'][0] == 'Hi-Jump':
+                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                                lambda state, : 
+                                (can_use_ability(state, world, 'Burning')
+                                ) or
+                                (can_use_ability(state,world,'Hi-Jump') and can_use_any_ability(state,world,(
+                                        'Fire','Laser'
+                                ))
+                                )
+                        )
+                else:
+                     set_rule(world.get_location("Yogurt Yard 5 - Big Switch"), lambda state, : can_use_ability(state, world,  'Burning'))
+
+    ##5-6 Big Switch. 
+    #Can use UFO OR Hammer if ability shuffle is on and UFO is in the level
+    if world.options.enemy_ability_shuffle and world.ability_enemy_map['UFO'].intersection(set(['Waddle Dee','Wheelie','Rocky','Blade Knight'])):
+        set_rule(world.get_location("Yogurt Yard 6 - Big Switch"),
+                lambda state, : can_use_any_ability(state, world,  ('Hammer','UFO')))      
+    else:
+        set_rule(world.get_location("Yogurt Yard 6 - Big Switch"),
+                lambda state, : can_use_ability(state, world,  'Hammer'))
+
+    ###WORLD 6
     set_rule(world.get_location("Orange Ocean 1 - Big Switch"), #Break metal block below
         lambda state, : can_use_any_ability(state, world,  ('Wheel','Hammer','Stone')))
     set_rule(world.get_location("Orange Ocean 2 - Big Switch"),
         lambda state, : can_pound_stake(state,world))
-    if world.options.advanced_logic:
-        set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
-                lambda state, : can_use_ability(state, world,  'Laser'))
+
+    ##6-3 Laser Room.
+    if not world.options.enemy_ability_shuffle:
+        if world.options.advanced_logic:
+                set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
+                        lambda state, : can_use_ability(state, world,  'Laser'))
+        else:
+                set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
+                        lambda state, : can_use_ability(state, world,  'Laser') 
+                        and (
+                                can_destroy_metal_side(state,world)
+                                or can_use_ability(state,world,'Throw')
+                        ))
     else:
-        set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
-                lambda state, : can_use_ability(state, world,  'Laser') 
-                and (
-                        can_destroy_metal_side(state,world)
-                        or can_use_ability(state,world,'Throw')
+        if world.options.advanced_logic: #simpler case: UFO from anywhere in the level (ish) or Laser from inside the metal blocks
+                can_find_ufo_63 = bool(world.ability_enemy_map['UFO'].intersection(
+                     set(['Sparky','Flamer','Waddle Dee','Bonkers','Bonkers Coconut','Drop Star','Poppy Bros. Jr.','Slippy','Coner','Kabu','Glunk','Sir Kibble','Sword Knight','Hot Head','Laser Ball'])
                 ))
+                can_find_laser_63 = bool(world.ability_enemy_map['Laser'].intersection(
+                     set(['Poppy Bros. Jr.','Sir Kibble','Sword Knight','Hot Head','Laser Ball'])
+                ))
+                set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
+                        lambda state, : can_find_laser_63 and can_use_ability(state, world, 'Laser') 
+                        or can_find_ufo_63 and can_use_ability(state,world,'UFO'))
+        else: #harder case: UFO from outside the metal block area, OR metal side/throw to open it, then UFO OR Laser from inside
+                can_find_ufo_63_outside = bool(world.ability_enemy_map['UFO'].intersection(
+                     set(['Sparky','Flamer','Waddle Dee','Bonkers','Bonkers Coconut','Drop Star','Poppy Bros. Jr.','Slippy','Coner','Kabu','Glunk'])
+                ))
+                can_find_laser_63_inside = bool(world.ability_enemy_map['Laser'].intersection(
+                     set(['Poppy Bros. Jr.','Sir Kibble','Sword Knight','Hot Head','Laser Ball'])
+                ))
+                can_find_ufo_63_inside = bool(world.ability_enemy_map['UFO'].intersection(
+                     set(['Poppy Bros. Jr.','Sir Kibble','Sword Knight','Hot Head','Laser Ball'])
+                ))
+                set_rule(world.get_location("Orange Ocean 3 - Big Switch"),
+                        lambda state, : can_find_ufo_63_outside and can_use_ability(state, world, 'UFO') 
+                        or (can_destroy_metal_side(state,world) or can_use_ability(state,world,'Throw')) and (
+                             can_find_ufo_63_inside and can_use_ability(state, world, 'UFO') or
+                             can_find_laser_63_inside and can_use_ability(state, world, 'Laser')
+                        )
+                )
+         
+         
     set_rule(world.get_location("Orange Ocean 5 - Big Switch"),
                 lambda state, : can_light_fuse(state,world))
-    if world.options.advanced_logic:
-        set_rule(world.get_location("Orange Ocean 6 - Big Switch"), #Break metal block over gap
+
+    ##6-6 Metal Blocks. Can use UFO if UFO is in the level
+    if not world.options.enemy_ability_shuffle:
+        if world.options.advanced_logic:
+                set_rule(world.get_location("Orange Ocean 6 - Big Switch"), #Break metal block over gap
+                                lambda state, : can_use_any_ability(state,world,('Burning','Wheel','Hammer'))
+                                or state.has("UFO", world.player)
+                        )
+        else:
+                set_rule(world.get_location("Orange Ocean 6 - Big Switch"), 
+                                lambda state, : can_use_ability(state,world,'Burning')
+                                or state.has("UFO", world.player)
+                        )
+    else: 
+        can_find_ufo_66 = bool(world.ability_enemy_map['UFO'].intersection(
+                     set(['Waddle Dee','Waddle Doo','Sparky','Pengy','Blade Knight','UFO','Cappy Cap','Capless Cappy'])
+                ))
+        if world.options.advanced_logic:
+                set_rule(world.get_location("Orange Ocean 6 - Big Switch"), 
                         lambda state, : can_use_any_ability(state,world,('Burning','Wheel','Hammer'))
-                        or state.has("UFO", world.player)
+                        or (can_find_ufo_66 and state.has("UFO", world.player))
                 )
-        set_rule(world.get_location("Rainbow Resort 1 - Big Switch"), #Break rock blocks on ceiling, THEN side metal in same room. 
-                        lambda state, : can_use_ability(state,world,'Hammer') or can_use_ability(state,world,'Burning'))
-    else:
-        set_rule(world.get_location("Orange Ocean 6 - Big Switch"), #Break metal block over gap
+        else:
+                set_rule(world.get_location("Orange Ocean 6 - Big Switch"), 
                         lambda state, : can_use_ability(state,world,'Burning')
-                        or state.has("UFO", world.player)
+                        or (can_find_ufo_66 and state.has("UFO", world.player))
                 )
-        set_rule(world.get_location("Rainbow Resort 1 - Big Switch"), 
-                        lambda state, : can_use_ability(state,world,'Hammer') or can_use_ability(state,world,'Burning'))
+              
+    
+    set_rule(world.get_location("Rainbow Resort 1 - Big Switch"), #Break rock blocks on ceiling, THEN side metal in same room.
+                lambda state, : can_use_ability(state,world,'Hammer') or can_use_ability(state,world,'Burning'))
 
 
     ##Arenas Logic

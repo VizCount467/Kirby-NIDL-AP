@@ -1,6 +1,6 @@
 ##world.py -- implements the AP World class, which is the master Class for the generation
 from collections.abc import Mapping
-from typing import Any, ClassVar
+from typing import Any, ClassVar, TextIO
 import pkgutil, os
 # Imports of base Archipelago modules must be absolute.
 from worlds.AutoWorld import World
@@ -91,3 +91,10 @@ class KirbyNIDLWorld(World):
         patch.write_file("data/KNDL_AP_v0.bsdiff", pkgutil.get_data(__name__, "data/KNDL_AP_v0.bsdiff"))
         out_file_name = self.multiworld.get_out_file_name_base(self.player)
         patch.write(os.path.join(output_directory, f"{out_file_name}{patch.patch_file_ending}"))
+
+    #Handle writing custom stuff to the spoiler log (ie, ability shuffle)
+    def write_spoiler(self, spoiler_handle: TextIO) -> None:
+        if self.options.enemy_ability_shuffle:
+            spoiler_handle.write(f"\nKNiDL Copy Abilities ({self.multiworld.get_player_name(self.player)}):\n")
+            for e in self.enemy_ability_map:
+                spoiler_handle.write(f"{e}: {self.enemy_ability_map[e][0]}\n")
