@@ -96,6 +96,10 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Finish enemy ability shuffle rules, confirm stable generation
     - Add ability-less 4-4 wheel race to advanced logic
     - Add writing of randomized ability table to spoiler log
+- 12/1/26
+    - Begin Ability Shuffle Testing
+    - Add Ability Plando Option for Ability Shuffle Testing
+    - Fix Advanced Logic Test #4
 
 
 ## Credits and Shout-Outs

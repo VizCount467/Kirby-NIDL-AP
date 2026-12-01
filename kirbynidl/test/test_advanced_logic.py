@@ -53,11 +53,11 @@ class TestAdvLogicOn(KNIDLTestBase):
             loc = self.world.get_location('Ice Cream Island 5 - 1up (Metal Blocks 1)')
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
-    def test_adv_logic_on_3(self) -> None:
+    def test_adv_logic_on_4(self) -> None:
         with self.subTest('6-5 Big Switch with Crash'):
             for _ in range(6):
                 self.collect(self.get_item_by_name('Star Rod Piece')) ##unlock world 2
-            loc = self.world.get_location('Ice Cream Island 5 - 1up (Metal Blocks 1)')
+            loc = self.world.get_location("Orange Ocean 5 - Big Switch")
             self.assertFalse(loc.can_reach(self.multiworld.state))
             self.collect(self.get_item_by_name('Crash'))
             self.assertTrue(loc.can_reach(self.multiworld.state))

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from Options import Choice, Range, Toggle, DefaultOnToggle,  OptionSet, PerGameCommonOptions, DeathLink
+from schema import Schema, Optional
+from Options import Choice, Range, Toggle, DefaultOnToggle,  OptionSet, PerGameCommonOptions, DeathLink, OptionDict
 
 ##Not to be implemented until much later, if ever, because it would hugely complicate ability access logic
 # class LockLevelDoors(Toggle):
@@ -37,6 +38,16 @@ class EnemyAbilityShuffle(Toggle):
     Each ability is guaranteed to appear at least once from a renewable source.
     The Light ability is not randomized. The UFO ability and UFO enemy are not considered in Logic."""
     display_name = 'Enemy Ability Shuffle'
+
+class AbilityPlando(OptionDict): #result is a Dictionary accessible as world.options.ability_plando
+    """Plando abilities onto specific enemies, ie 'Waddle Dee' : 'Hammer' .
+    For a complete list of enemies, check the spoiler log for a game generated with shuffle on.
+    Does not work with the Light ability; this ability is locked to its original enemy.
+    Some combinations may throw logic errors"""
+    display_name = "Ability Plando"
+    schema = Schema({
+        Optional(str): str
+    })
 
 class AdvancedLogic(Toggle):
     """Incorporates various difficult, obscure, or unintuitive tricks into item placement logic. Check game page for more info"""
@@ -78,6 +89,7 @@ class KirbyNIDLOptions(PerGameCommonOptions):
     req_pieces_prc: ReqPrcStarRod
     warp_station_skips: WarpStationSkips
     enemy_ability_shuffle: EnemyAbilityShuffle
+    ability_plando: AbilityPlando
     advanced_logic: AdvancedLogic
     lock_bonus_doors: LockBonusDoors
     lock_copy_abilities: LockCopyAbilities

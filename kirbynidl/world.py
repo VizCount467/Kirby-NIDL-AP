@@ -78,7 +78,7 @@ class KirbyNIDLWorld(World):
         return self.options.as_dict(
             'death_link',
             "pieces_in_pool", "req_pieces_num", "req_pieces_prc", 
-            "warp_station_skips", "enemy_ability_shuffle",
+            "warp_station_skips", "enemy_ability_shuffle", "ability_plando"
             "advanced_logic",
             "lock_bonus_doors", "lock_copy_abilities", 
             "starting_vitality","max_vitality"
