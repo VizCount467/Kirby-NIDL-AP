@@ -237,7 +237,7 @@ ENEMIES_IN_LEVEL = [
         ['Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Hot Head','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sir Kibble','Sparky','Sword Knight','Waddle Dee','Waddle Doo','Poppy Bros. Sr.','Poppy Bros. Sr. Bomb'],
         #1-3: all aquatic enemies are inhalable
         ['Blipper','Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Coner','Flamer','Glunk','Hot Head','Kabu','Poppy Bros. Jr.','Slippy','Sparky','Waddle Dee','Waddle Doo'],
-        ['Blade Knight','Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Kabu','Poppy Bros. Jr.','Sparky','Sword Knight','Needlous','Twizzy','Waddle Dee','Waddle Doo']
+        ['Blade Knight','Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Kabu','Poppy Bros. Jr.','Sparky','Sword Knight','Needlous','Twizzy','Waddle Dee','Waddle Doo','Mr. Frosty','Mr. Frosty Ice Block']
     ],
     ###WORLD 2
     [

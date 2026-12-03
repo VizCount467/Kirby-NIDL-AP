@@ -1,7 +1,7 @@
 from .bases import KNIDLTestBase
 from ..regions import WORLD_NAMES_INDEXED
 
-##NOTE!!: Terminal command to run knidl tests on my environment is py -V:3.13 -m pytest -k kirbynidl --continue-on-collection-errors in the AP Source directory. 
+##NOTE!!: Terminal command to run knidl tests on my environment is py -V:3.13 -m pytest -k kirbynidl --continue-on-collection-errors, in the AP Source directory. 
 
 class TestBasic(KNIDLTestBase):
     #Inside of a Test Class, we can set whatever world options. Options unspecified will use their default values

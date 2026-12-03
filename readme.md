@@ -102,6 +102,8 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Fix Advanced Logic Test #4
 - 12/2/26
     - Continue debugging Ability Shuffle and Ability Shuffle tests
+- 12/3/26
+    - Complete Debugging for Ability Shuffle Logic. 
 
 
 ## Credits and Shout-Outs

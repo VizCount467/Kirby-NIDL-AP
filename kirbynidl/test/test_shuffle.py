@@ -118,7 +118,7 @@ class Test_Ability_Scenarios_2(KNIDLTestBase):
         with self.subTest('Test 6-3 Cannon Logic. Option 0: Use UFO from an enemy outside'):
             for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) ##unlock all worlds
-            loc = self.world.get_location("Orange Ocean 6 - Big Switch")
+            loc = self.world.get_location("Orange Ocean 3 - Big Switch")
             # self.world.enemy_ability_map['Glunk'][0] = 'UFO' #Force UFO on Glunk
             # for e in ('Poppy Bros. Jr.','Sir Kibble','Sword Knight','Hot Head','Laser Ball'):
             #     self.world.enemy_ability_map[e][0] = 'None' #Ensure no other possibilities
@@ -145,7 +145,7 @@ class Test_Ability_Scenarios_3(KNIDLTestBase):
         with self.subTest('Test 6-3 Cannon Logic. Option 1a: Use Laser from an enemy inside'):
             for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) ##unlock all worlds
-            loc = self.world.get_location("Orange Ocean 6 - Big Switch")
+            loc = self.world.get_location("Orange Ocean 3 - Big Switch")
             # self.world.enemy_ability_map['Sir Kibble'][0] = 'Laser' #Force Laser on Kibble
             # for e in ('Poppy Bros. Jr.','Sword Knight','Hot Head','Laser Ball'):
             #     self.world.enemy_ability_map[e][0] = 'None' #Ensure no other possibilities
@@ -173,7 +173,7 @@ class Test_Ability_Scenarios_4(KNIDLTestBase):
         with self.subTest('Test 6-3 Cannon Logic. Option 1b: Use UFO from an enemy inside'):
             for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) ##unlock all worlds
-            loc = self.world.get_location("Orange Ocean 6 - Big Switch")
+            loc = self.world.get_location("Orange Ocean 3 - Big Switch")
             # self.world.enemy_ability_map['Sir Kibble'][0] = 'UFO' #Force Laser on Kibble
             # for e in ('Poppy Bros. Jr.','Sword Knight','Hot Head','Laser Ball'):
             #     self.world.enemy_ability_map[e][0] = 'None' #Ensure no other possibilities
@@ -233,13 +233,14 @@ class Test_Ability_Scenarios_5(KNIDLTestBase):
                             'Grand Wheelie Wheelie' : 'None',
                             'Bronto Burt' : 'None',
                             'Coconut' : 'None',
-                            'Bonkers' : 'None',
                             'Blipper' : 'None',
                             'Wheelie' : 'None',
                             'Rocky' : 'None',
                             'Trident Knight' : 'None',
                             'Javelin Knight' : 'None',
                             'Mace Knight' : 'None',
+                            'Mr. Frosty' : 'None',
+                            'Mr. Frosty Ice Block' : 'None'
                             }
     }
 
@@ -257,6 +258,10 @@ class Test_Ability_Scenarios_5(KNIDLTestBase):
             self.assertFalse(loc.can_reach(self.multiworld.state)) #Even though we have Burning, can't reach Bonkers yet
             self.collect(self.get_item_by_name('Star Rod Piece')) #Unlock W3
             self.assertTrue(loc.can_reach(self.multiworld.state)) #now we can reach Bonkers and get it
+            # try:
+            #     self.assertTrue(loc.can_reach(self.multiworld.state)) #now we can reach Bonkers and get it
+            # except AssertionError:
+            #     raise Exception(f'DEBUG: {self.world.enemy_ability_map}')
 
 
             

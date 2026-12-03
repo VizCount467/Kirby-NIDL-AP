@@ -156,14 +156,17 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                         if not ability in ABILITY_LIST_INDEXED:
                                 raise Exception(f'Ability "{ability}" is not a valid KNiDL ability name!')
                         if ability == 'Light':
-                                raise Exception("The Light cannot be Plando'd in KNiDL!")
+                                raise Exception("The Light Ability cannot be Plando'd in KNiDL!")
                         world.enemy_ability_map[enemy][0] = ability
-                #Finally, the entity/identity clause: certain enemy objects are the same enemy "character" and must share an ability to seem logical for the player
-                world.enemy_ability_map['Poppy Bros. Jr. Roller (Apple)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
-                world.enemy_ability_map['Poppy Bros. Jr. Roller (Tomato)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
-                world.enemy_ability_map['Parasol Waddle Dee'][0] = world.enemy_ability_map['Parasol'][0]
-                world.enemy_ability_map['Parasol Waddle Doo'][0] = world.enemy_ability_map['Parasol'][0]
-                world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
+                        # if enemy == 'Bonkers' and ability == 'Burning':
+                        #       raise Exception(f'DEBUG: EAM {world.enemy_ability_map['Bonkers']}')
+
+        #Finally, the entity/identity clause: certain enemy objects are the same enemy "character" and must share an ability to seem logical for the player
+        world.enemy_ability_map['Poppy Bros. Jr. Roller (Apple)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+        world.enemy_ability_map['Poppy Bros. Jr. Roller (Tomato)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+        world.enemy_ability_map['Parasol Waddle Dee'][0] = world.enemy_ability_map['Parasol'][0]
+        world.enemy_ability_map['Parasol Waddle Doo'][0] = world.enemy_ability_map['Parasol'][0]
+        world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
 
         #Check to see if the final config satisfies logical requirement for 6-3
         enemy_63_satisfied = False
@@ -284,7 +287,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                         lambda state, : can_use_any_ability(state, world,  (
                                 'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
                         )) 
-                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)",world.player)
+                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)", world.player)
                         or can_use_ability(state, world, 'Throw')
                         )
     if not world.options.advanced_logic and not world.options.enemy_ability_shuffle: #Basic Logic Removes Throw as an option
@@ -292,7 +295,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                         lambda state, : can_use_any_ability(state, world,  (
                                 'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
                         )) 
-                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)")
+                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)", world.player)
                         )
     if world.options.advanced_logic and world.options.enemy_ability_shuffle: #With ability shuffle, UFO is not garaunteed. Remove it
         set_rule(world.get_location("Ice Cream Island 3 - 1up (Cave Ceiling Passage)"),
