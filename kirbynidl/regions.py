@@ -234,19 +234,19 @@ ENEMIES_IN_LEVEL = [
     ###WORLD 1
     [
         ['Bronto Burt','Hot Head','Poppy Bros. Jr.','Sparky','UFO','Waddle Dee','Waddle Doo'],
-        ['Bronto Burt','Broom Hatter','Cappy','Hot Head','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sir Kibble','Sparky','Sword Knight','Waddle Dee','Waddle Doo','Poppy Bros. Sr.','Poppy Bros Sr. Bomb'],
+        ['Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Hot Head','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sir Kibble','Sparky','Sword Knight','Waddle Dee','Waddle Doo','Poppy Bros. Sr.','Poppy Bros. Sr. Bomb'],
         #1-3: all aquatic enemies are inhalable
         ['Blipper','Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Coner','Flamer','Glunk','Hot Head','Kabu','Poppy Bros. Jr.','Slippy','Sparky','Waddle Dee','Waddle Doo'],
-        ['Blade Knight','Bronto Burt','Broom Hatter','Cappy','Kabu','Poppy Bros. Jr.','Sparky','Sword Knight','Needlous','Twizzy','Waddle Dee','Waddle Doo']
+        ['Blade Knight','Bronto Burt','Broom Hatter','Cappy Cap','Capless Cappy','Kabu','Poppy Bros. Jr.','Sparky','Sword Knight','Needlous','Twizzy','Waddle Dee','Waddle Doo']
     ],
     ###WORLD 2
     [
-        ['Bomber','Cappy','Coconut','Coner','Hot Head','Parasol','Waddle Doo','Sword Knight','Twister','Waddle Dee'],
+        ['Bomber','Cappy Cap','Capless Cappy','Coconut','Coner','Hot Head','Parasol','Waddle Doo','Sword Knight','Twister','Waddle Dee'],
         ['Gip','Coner','Hot Head','Parasol','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sparky','Sword Knight','Needlous','Waddle Dee','Wheelie','Grand Wheelie','Grand Wheelie Wheelie'],
         #2-3: Blipper is reachable from water's surface
         ['Blipper','Bronto Burt','Cappy Cap','Capless Cappy','Kabu','Parasol','Sword Knight','Waddle Dee','Axe Knight','Mace Knight','Trident Knight'],
         ['Gip','Bronto Burt','Cappy Cap','Capless Cappy','Glunk','Hot Head','Laser Ball','Parasol','Rocky','Sparky','Waddle Dee','Waddle Doo','Mr. Tick-Tock','Mr. Tick-Tock Note'],
-        ['Bomber','Bronto Burt','Flamer','Kabu','Laser Ball','Noddy','Parasol','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sir Kibble','Starman','Sword Knight','Wadddle Dee','Waddle Doo','Wheelie'],
+        ['Bomber','Bronto Burt','Flamer','Kabu','Laser Ball','Noddy','Parasol','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sir Kibble','Starman','Sword Knight','Waddle Dee','Waddle Doo','Wheelie'],
     ],
     ###WORLD 3
     [
@@ -260,7 +260,7 @@ ENEMIES_IN_LEVEL = [
     ###WORLD 4
     [
         ['Blade Knight','Bubbles','Glunk','Hot Head','Laser Ball','Noddy','Parasol','Sir Kibble','Sparky','Twister','Twizzy','Waddle Dee','Wadle Doo'],
-        ['Hot Head','Parasol','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sparky','Squishy','Waddle Dee','Poppy Bros. Sr.','Poppy Bros Sr. Bomb'],
+        ['Hot Head','Parasol','Poppy Bros. Jr.','Poppy Bros. Jr. Apple','Sparky','Squishy','Waddle Dee','Poppy Bros. Sr.','Poppy Bros. Sr. Bomb'],
         ['Bomber','Gip','Bronto Burt','Broom Hatter','Cappy Cap','Cappy Cap','Hot Head','Kabu','Laser Ball','Parasol','Sir Kibble','Starman','Sword Knight','Waddle Dee'],
         ['Blade Knight','Bronto Burt','Bubbles','Coner','Sparky','Twizzy','Waddle Dee','Waddle Doo','Wheelie','Phan Phan','Phan Phan Apple'],
         ['Gip','Bronto Burt','Broom Hatter','Chilly','Flamer','Kabu','Sparky','Sword Knight','Waddle Dee','Axe Knight','Mace Knight','Trident Knight','Javelin Knight'],

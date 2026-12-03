@@ -100,6 +100,8 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Begin Ability Shuffle Testing
     - Add Ability Plando Option for Ability Shuffle Testing
     - Fix Advanced Logic Test #4
+- 12/2/26
+    - Continue debugging Ability Shuffle and Ability Shuffle tests
 
 
 ## Credits and Shout-Outs

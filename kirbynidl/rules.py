@@ -92,80 +92,104 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         world.enemy_ability_map['Cool Spook'][0] = 'Light'
 
         #Rule 1: For the sake of the 6-3 big switch, at least one of the following enemies must have Laser OR UFO assigned.
-        #If one of the enemies has been plando'd already to either ability, skip this step. 
+        #If one of the enemies has been plando'd already to either ability, skip this step.
+        ability_63 = 'Unassigned'
+        enemy_63 = None
+        enemy_63_satisfied = False 
         for enemy in ENEMIES_63:
              if enemy in world.options.ability_plando.keys() and (world.options.ability_plando[enemy] == 'Laser' or world.options.ability_plando[enemy] == 'UFO'):
+                  enemy_63 = enemy
+                  ability_63 = world.options.ability_plando[enemy]
                   enemy_63_satisfied = True
                   break
-        #If any of the enemies have been plando'd to something else, skip them.
-        enemies_63_free = copy.copy(ENEMIES_63)
-        for enemy in ENEMIES_63:
-                if enemy in world.options.ability_plando.keys():
-                        enemies_63_free.remove(enemy)
-        #Pick one available enemy to assingn Laser or UFO
-        if enemies_63_free:
-                ability_63 = world.random.choice(['Laser','UFO'])
-                enemy_63 = world.random.choice(enemies_63_free)
-                world.enemy_ability_map[enemy_63][0] = ability_63
+        if not enemy_63_satisfied:
+                #If any of the enemies have been plando'd to something else, skip them.
+                enemies_63_free = copy.copy(ENEMIES_63)
+                for enemy in ENEMIES_63:
+                        if enemy in world.options.ability_plando.keys():
+                                enemies_63_free.remove(enemy)
+                #Pick one available enemy to assingn Laser or UFO
+                if enemies_63_free:
+                        ability_63 = world.random.choice(['Laser','UFO'])
+                        enemy_63 = world.random.choice(enemies_63_free)
+                        world.enemy_ability_map[enemy_63][0] = ability_63
 
         #Rule -1: Since the 5-5 Cannon is possible with Burning alone, you can always bring burning to the room. No restrictions
         #Rule 2: Every ability, including None, must appear at least once in the renewable sources
-        renewable_abilities = copy.copy(ABILITY_LIST_INDEXED)
+        renewable_abilities_remaining = copy.copy(ABILITY_LIST_INDEXED)
         renewable_enemies = copy.copy(ENEMY_LIST_RENEWABLE)
-        renewable_abilities.remove('Light') #Rule 0
+        renewable_abilities_remaining.remove('Light') #Rule 0
         ##renewable_abilities.remove('UFO') #UFO may not be a renewable ability, but it should still show up somewhere
         if ability_63 == 'Laser':
-             renewable_abilities.remove('Laser') #All enemies in the 6-3 choice were themselves renewable, so Laser is already assigned
+             renewable_abilities_remaining.remove('Laser') #All enemies in the 6-3 choice were themselves renewable, so Laser is already assigned
         elif ability_63 == 'UFO':
-             renewable_abilities.remove('Laser') #Ditto for UFO
-        renewable_enemies.remove(enemy_63) #Already assigned to the enemy chosen for 6-3
-        init_renewable_enemies =  world.random.sample(renewable_enemies,len(renewable_abilities)) #Pick one enemy for each remaining ability
-        for e,a in zip(init_renewable_enemies,renewable_abilities):
+             renewable_abilities_remaining.remove('UFO') #Ditto for UFO
+        if enemy_63:
+                renewable_enemies.remove(enemy_63) #Already assigned to the enemy chosen for 6-3
+        #Also remove any renewable enemies or abilities involved in the ability plando, which comes later
+        for (enemy, ability) in world.options.ability_plando.items():
+                if enemy in renewable_enemies:
+                        renewable_enemies.remove(enemy)
+                if ability in renewable_abilities_remaining and enemy in ENEMY_LIST_RENEWABLE:
+                        renewable_abilities_remaining.remove(ability)
+
+        #Rando done HERE
+        if len(renewable_abilities_remaining) > len(renewable_enemies):
+              raise Exception('No remaining renewable enemy slots to Assign abilities in KNiDL!\nIs the Plando too restrictive?') 
+        init_renewable_enemies =  world.random.sample(renewable_enemies,k=len(renewable_abilities_remaining)) #Pick one enemy for each remaining ability
+        for e,a in zip(init_renewable_enemies,renewable_abilities_remaining):
              world.enemy_ability_map[e][0] = a
 
-        #Now, with each ability guaranteed to exist once, find all the remaining unassigned slots and pick something random for them. This includes non-renewable Boss stuff
+        #Now, with each ability guaranteed to exist once, find all the remaining unassigned slots and pick something random for them (that's not Lihjy). This includes non-renewable Boss stuff
+        rando_abilities = copy.copy(ABILITY_LIST_INDEXED)
+        rando_abilities.remove('Light')
         for e in world.enemy_ability_map:
              if world.enemy_ability_map[e][0] == 'Unassigned':
-                world.enemy_ability_map[e][0] = world.random.choice(renewable_abilities)
-        #Finally, the entity/identity clause: certain enemy objects are the same enemy "character" and must share an ability to seem logical for the player
-        world.enemy_ability_map['Poppy Bros. Jr. Roller (Apple)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
-        world.enemy_ability_map['Poppy Bros. Jr. Roller (Tomato)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
-        world.enemy_ability_map['Parasol Waddle Dee'][0] = world.enemy_ability_map['Parasol'][0]
-        world.enemy_ability_map['Parasol Waddle Doo'][0] = world.enemy_ability_map['Parasol'][0]
-        world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
+                world.enemy_ability_map[e][0] = world.random.choice(rando_abilities)
 
-    #Regardless if shuffle was on, perform the Ability Plando
-    if world.options.AbilityPlando:
-        #Do the Plando
-        for (enemy, ability) in world.options.ability_plando.items():
-                if not enemy in ENEMY_LIST_INDEXED:
-                        raise Exception(f'Enemy "{enemy}" is not a valid KNiDL enemy name!')
-                if not ability in ABILITY_LIST_INDEXED or ability == 'Light':
-                        raise Exception(f'Ability "{ability}" is not a valid KNiDL ability name!')
-                world.enemy_ability_map[enemy][0] = ability
+        #Regardless if shuffle was on, perform the Ability Plando
+        if world.options.ability_plando:
+                #Do the Plando
+                for (enemy, ability) in world.options.ability_plando.items():
+                        if not enemy in ENEMY_LIST_INDEXED:
+                                raise Exception(f'Enemy "{enemy}" is not a valid KNiDL enemy name!')
+                        if not ability in ABILITY_LIST_INDEXED:
+                                raise Exception(f'Ability "{ability}" is not a valid KNiDL ability name!')
+                        if ability == 'Light':
+                                raise Exception("The Light cannot be Plando'd in KNiDL!")
+                        world.enemy_ability_map[enemy][0] = ability
+                #Finally, the entity/identity clause: certain enemy objects are the same enemy "character" and must share an ability to seem logical for the player
+                world.enemy_ability_map['Poppy Bros. Jr. Roller (Apple)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+                world.enemy_ability_map['Poppy Bros. Jr. Roller (Tomato)'][0] = world.enemy_ability_map['Poppy Bros. Jr.'][0]
+                world.enemy_ability_map['Parasol Waddle Dee'][0] = world.enemy_ability_map['Parasol'][0]
+                world.enemy_ability_map['Parasol Waddle Doo'][0] = world.enemy_ability_map['Parasol'][0]
+                world.enemy_ability_map['Kracko Starman'][0] = world.enemy_ability_map['Starman'][0]
 
-        #Check to see if the plando satisfies logical requirement for 6-3
+        #Check to see if the final config satisfies logical requirement for 6-3
         enemy_63_satisfied = False
         for enemy in ENEMIES_63:
-             if world.enemy_ability_map[enemy][0] == 'Laser' or world.enemy_ability_map[enemy][0] == 'UFO':
-                  enemy_63_satisfied = True
+                if world.enemy_ability_map[enemy][0] == 'Laser' or world.enemy_ability_map[enemy][0] == 'UFO':
+                        enemy_63_satisfied = True
         if not enemy_63_satisfied:
-             raise Exception('''
-Ability Plando logic requirements not satisfied!
-At least one of the following enemies must have Laser OR UFO:
-Poppy Bros. Jr., Sir Kibble, Sword Knight, Laser Ball, Hot Head
-''')
+                raise Exception('''
+        Ability Plando logic requirements not satisfied!
+        At least one of the following enemies must have Laser OR UFO:
+        Poppy Bros. Jr., Sir Kibble, Sword Knight, Laser Ball, Hot Head
+        ''')
         #Check to see if every ability appears once
         unfound_abilities = ['Fire', 'Spark','Cutter','Sword','Burning','Laser','Mike','Wheel','Hammer','Parasol','Sleep','Needle','Ice','Freeze','Hi-Jump',
-                             'Beam','Stone','Ball','Tornado','Crash','Backdrop','Throw','UFO','None']
+                                'Beam','Stone','Ball','Tornado','Crash','Backdrop','Throw','UFO','None']
         for enemy in ENEMY_LIST_RENEWABLE:
                 if world.enemy_ability_map[enemy][0] in unfound_abilities:
-                        unfound_abilities.remove(world.enemy_ability_map[e][0])
+                        unfound_abilities.remove(world.enemy_ability_map[enemy][0])
         if not bool(unfound_abilities) == False: #Must be empty
-             raise Exception('''
-Ability Plando accessibility requirement not satisfied!
-Every ability must appear from a renewable enemy at least once!
-             ''')
+                raise Exception(f'''
+        Ability Plando accessibility requirement not satisfied!
+        Every ability must appear from a renewable enemy at least once!
+        DEBUG: Could not find abilities: {unfound_abilities}
+        DEBUG: Final remaining renewable abilities to assign were {renewable_abilities_remaining}
+        DEBUG: {world.enemy_ability_map}
+                ''')
 
 
     #Regardless of whether it was shuffled, now create a dictionary of sets to help with the assignment, ie ability_enemy_map['Fire'] = set('Hot Head','Flamer')
@@ -260,7 +284,7 @@ Every ability must appear from a renewable enemy at least once!
                         lambda state, : can_use_any_ability(state, world,  (
                                 'Beam','Spark','Burning','Sword','Freeze','Needle','Hi-Jump','Parasol','Hammer','Wheel'
                         )) 
-                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)")
+                        or state.has('UFO',world.player) and state.can_reach_location("Ice Cream Island 3 - Tomato (UFO Room)",world.player)
                         or can_use_ability(state, world, 'Throw')
                         )
     if not world.options.advanced_logic and not world.options.enemy_ability_shuffle: #Basic Logic Removes Throw as an option
