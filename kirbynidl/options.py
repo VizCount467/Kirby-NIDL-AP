@@ -37,7 +37,7 @@ class EnemyAbilityShuffle(Toggle):
     """Randomizes the abilities given by all enemies in the game, including midbosses and midboss/boss projectiles.
     Each ability is guaranteed to appear at least once from a renewable source.
     The Light ability is not randomized. The UFO ability and UFO enemy are not considered in Logic."""
-    display_name = 'Enemy Ability Shuffle'
+    display_name = 'Ability Shuffle'
 
 class AbilityPlando(OptionDict): #result is a Dictionary accessible as world.options.ability_plando
     """Plando abilities onto specific enemies, ie 'Waddle Dee' : 'Hammer' .
@@ -88,7 +88,7 @@ class KirbyNIDLOptions(PerGameCommonOptions):
     req_pieces_num: ReqNumStarRod
     req_pieces_prc: ReqPrcStarRod
     warp_station_skips: WarpStationSkips
-    enemy_ability_shuffle: EnemyAbilityShuffle
+    ability_shuffle: EnemyAbilityShuffle
     ability_plando: AbilityPlando
     advanced_logic: AdvancedLogic
     lock_bonus_doors: LockBonusDoors

@@ -78,8 +78,8 @@ LOCATION_TABLE_READABLE = {
     "Butter Building 2 - Level Clear" : 320,
     "Butter Building 2 - Tomato (Poppy Bros. Jr.)" : 321,
     "Butter Building 2 - Pep Drink (Fire Escape)" : 322,
-    "Butter Building 2 - Tomato (Before Bugsy Left)" : 324,
-    "Butter Building 2 - 1up (Before Bugsy Right" : 323,
+    "Butter Building 2 - Tomato (Before Bugzzy Left)" : 324,
+    "Butter Building 2 - 1up (Before Bugzzy Right" : 323,
 
     "Butter Building 3 - Level Clear" : 330,
     "Butter Building 3 - Tomato (Parallel Rooms)" : 331,

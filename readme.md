@@ -1,6 +1,6 @@
 # Kirby Nightmare in Dream Land Archipelago
 
-Welcome to the Kirby Nightmare in Dreamland Archiepelago implementation. This game is fully playable, and development is ongoing with various planned features. The client is stable and the game is functional, but some undetected bugs may still exist. Please report any bugs/issues to [the AP Discord thread](https://discord.com/channels/731205301247803413/1533318615057567885) in "future-game-design". 
+Welcome to the Kirby Nightmare in Dreamland Archiepelago implementation. This game is fully playable, and development is ongoing with various planned features. The client is stable and the game is functional, but some undetected bugs may still exist. Please report any bugs/issues to [the AP Discord thread](https://discord.com/channels/731205301247803413/1533318615057567885) in "custom games". 
 
 ## General Structure
 
@@ -39,10 +39,12 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Start with all Copy Abilities and/or bonus doors unlocked, if desired
     - Toggle obscure/difficult tricks in location logic
     - Skip Bosses with the Warp Star Station and play Worlds out of order
+    - (NEW!) Randomize the abilities given by all enemies!
     - Death Link!
 
 ## Features Planned To be Implemented
-- Enemy ability shuffle
+- Level Shuffle
+- Kirby Palette changer (implemented in other randomizers of the game)
 
 ## Speculative Features
 
@@ -50,8 +52,6 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Win minigames in specific worlds
 - Items
     - Unlock individual levels (complicates ability logic)
-- Kirby Palette changer (implemented in other randomizers of the game)
-- Level and/or World Shuffle (complicates ability logic)
 - Option to play as Meta Knight (Kirby still plays the final boss? Stop at Dedede?)
 - Trap items (Sleep Trap, Explosion Trap...)
 - Energy Link Support
@@ -65,28 +65,6 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 
 ## Latest Updates (See Releases for Full Changelog)
 
-- 10/7/26: 
-    - Added Death Link!
-    - Added Overworld door color manipulation to indicate completion (flashing red if a level has unchecked locations, yellow for full clear)
-    - Items have their vanilla effects when collected a second time after a reset, to help with replaying levels. 
-    - Added the "Kirby actionable" IWRAM flag to client and ASM actions (will help prevent crashes, probably)
-    - Fixed the starting vitality option not working and defaulting to 3
-- 10/8/26:
-    - Fixed bug in hijacked healing routine where the Kirby "actionable" flag wasn't being reset
-- 10/14/26:
-    - Added client "starrod" and "abilities" command
-    - Updated docs with BIOS crash note, poptracker links
-    - Fixed client not receiving starting inventory
-    - Added Warp Station skips to Options, Tests, and gen logic (no client yet though)
-- 10/21/26
-    - Updated Logic for Crash lighting fuses and 7-5 Cannon with Burning
-    - Added additional "hp" and "doors" commands
-    - Added Warp Station skips to client (tested)
-    - Some function-based abstraction/reformatting of client.py
-- 10/23/26
-    - Final prep for 0.0.2 release
-    - Fixed bug where "locked door names" was being initialized as a list and not a set
-    - Fixed Warp Station Skips + Bonus Doors option putting (nearly) entire game in sphere 1 (probably)
 - 11/2/26
     - Begin building enemy ability shuffle (rules need finalizing, no patching yet)
     - Fix UFO logic for 2-3 1up
@@ -105,8 +83,11 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 - 12/3/26
     - Complete Debugging for Ability Shuffle Logic.
 - 12/7/26
-    - Add at-gen / at-patch token writing for ability shuffle. QA to follow. 
-
+    - Add at-gen / at-patch token writing for Ability Shuffle. QA to follow. 
+- 12/8/26
+    - Add missing arena/museum enemy region rules
+    - Add "Mike Correction" procedure in Client.py for Mike to work with Ability Shuffle
+    - Prep Docs for Release
 
 ## Credits and Shout-Outs
 

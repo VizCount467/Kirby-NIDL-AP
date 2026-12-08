@@ -43,7 +43,7 @@ def get_base_rom_as_bytes() -> bytes:
 def write_tokens(world, patch):
 
     ###ENEMY ABILITY SHUFFLE AND/OR PLANDO
-    if world.options.enemy_ability_shuffle or world.options.enemy_ability_plando:
+    if world.options.ability_shuffle or world.options.ability_plando:
         for enemy in world.enemy_ability_map.keys():
             ability_name = world.enemy_ability_map[enemy][0]
             ability_id = ABILITY_LIST_INDEXED.index(ability_name) #ie, 1 for Fire, 12 for Needle, et.

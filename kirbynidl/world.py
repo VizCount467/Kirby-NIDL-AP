@@ -79,7 +79,7 @@ class KirbyNIDLWorld(World):
         slot_dict = self.options.as_dict(
             'death_link',
             "pieces_in_pool", "req_pieces_num", "req_pieces_prc", 
-            "warp_station_skips", "enemy_ability_shuffle", "ability_plando",
+            "warp_station_skips", "ability_shuffle", "ability_plando",
             "advanced_logic",
             "lock_bonus_doors", "lock_copy_abilities", 
             "starting_vitality","max_vitality"
@@ -99,7 +99,7 @@ class KirbyNIDLWorld(World):
 
     #Handle writing custom stuff to the spoiler log (ie, ability shuffle)
     def write_spoiler(self, spoiler_handle: TextIO) -> None:
-        if self.options.enemy_ability_shuffle:
+        if self.options.ability_shuffle:
             spoiler_handle.write(f"\nKNiDL Copy Abilities ({self.multiworld.get_player_name(self.player)}):\n")
             for e in self.enemy_ability_map:
                 spoiler_handle.write(f"{e}: {self.enemy_ability_map[e][0]}\n")

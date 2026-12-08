@@ -52,10 +52,10 @@ ENEMY_LIST_INDEXED = [
     'Coner',
     'Bonkers',
     'Poppy Bros. Sr.',
-    'Bugsy',
+    'Bugzzy',
     'Bonkers Coconut',
     'Poppy Bros. Sr. Bomb',
-    'Bugsy Ladybug',
+    'Bugzzy Ladybug',
     'Grand Wheelie',
     'Fire Lion',
     'Phan Phan',
@@ -129,10 +129,10 @@ ENEMY_LIST_RENEWABLE = [
     'Coner',
     'Bonkers',
     'Poppy Bros. Sr.',
-    'Bugsy',
+    'Bugzzy',
     'Bonkers Coconut',
     'Poppy Bros. Sr. Bomb',
-    'Bugsy Ladybug',
+    'Bugzzy Ladybug',
     'Grand Wheelie',
     'Fire Lion',
     'Phan Phan',
@@ -194,10 +194,10 @@ ENEMY_ABILITY_MAP = {
     'Coner' : ['None',0x087433C8,0], 
     'Bonkers' : ['Hammer',0x08743B58,0], 
     'Poppy Bros. Sr.' : ['Crash',0x08743B84,0], 
-    'Bugsy' : ['Backdrop',0x08743BB0,0], 
+    'Bugzzy' : ['Backdrop',0x08743BB0,0], 
     'Bonkers Coconut' : ['None',0x087441E4,0], 
     'Poppy Bros. Sr. Bomb' : ['None',0x08744210,0], 
-    'Bugsy Ladybug' : ['None',0x0874423C,0], 
+    'Bugzzy Ladybug' : ['None',0x0874423C,0], 
     'Grand Wheelie' : ['Wheel',0x08744970,0], 
     'Fire Lion' : ['Burning',0x0874499C,0],
     'Phan Phan' : ['Throw',0x087449C8,0],
@@ -251,7 +251,7 @@ ENEMIES_IN_LEVEL = [
     ###WORLD 3
     [
         ['Bomber','Bronto Burt','Flamer','Laser Ball','Sword Knight','Parasol','Rocky','Waddle Dee','Mr. Tick-Tock','Mr. Tick-Tock Note'],
-        ['Blade Knight','Gip','Glunk','Hot Head','Pengy','Poppy Bros. Jr.','Rocky','Sir Kibble','Sparky','Needlous','Twizzy','Waddle Dee','Waddle Doo','Bugsy','Bugsy Ladybug'],
+        ['Blade Knight','Gip','Glunk','Hot Head','Pengy','Poppy Bros. Jr.','Rocky','Sir Kibble','Sparky','Needlous','Twizzy','Waddle Dee','Waddle Doo','Bugzzy','Bugzzy Ladybug'],
         ['Blade Knight','Bronto Burt','Broom Hatter','Coner','Flamer','Hot Head','Pengy','Starman','Sword Knight','Needlous','Waddle Dee'],
         ['Broom Hatter','Kabu','Parasol','Sword Knight','Waddle Doo','Axe Knight','Mace Knight','Javelin Knight'],
         ['Blade Knight','Bomber','Chilly','Laser Ball','Sir Kibble','Sparky','Sword Knight','Twizzy','Waddle Dee','Bonkers','Drop Star','Bonkers Coconut'],
@@ -301,7 +301,7 @@ ENEMIES_IN_LEVEL = [
     [
         ['Blade Knight','Chilly','Flamer','Hot Head','Laser Ball','Noddy','Rocky','Sir Kibble','Sparky','Waddle Dee','Waddle Doo'],
         ['Blade Knight','Mr. Frosty','Mr. Frosty Ice Block','Mr. Tick-Tock','Mr. Tick-Tock Note','Poppy Bros. Sr.','Poppy Bros. Sr. Bomb','Bonkers','Bonkers Coconut','Drop Star',
-         'Bugsy','Bugsy Ladybug','Phan Phan','Phan Phan Apple','Fire Lion'],
+         'Bugzzy','Bugzzy Ladybug','Phan Phan','Phan Phan Apple','Fire Lion'],
         #7-3: Blipper comes out of the water, coner OK
         ['Blade Knight','Blipper','Bronto Burt','Broom Hatter','Chilly','Coner','Noddy','Sir Kibble','Waddle Dee','Waddle Doo'],
         ['Bomber','Bronto Burt','Bubbles','Gip','Flamer','Hot Head','Noddy','Laser Ball','Poppy Bros. Jr.','Sir Kibble','Sparky','Twister','Twizzy','Waddle Dee'],
@@ -313,7 +313,26 @@ ENEMIES_IN_LEVEL = [
     ]
 ]
 
-#Helper Table that lists all the worlds in order. Can probably abstract this later
+ENEMIES_IN_MUSEUMS = [
+    ['Sword Knight'],
+    ['Laser Ball','Hot Head'],
+    ['Starman'],
+    ['Noddy','Bubbles'],
+    ['Rocky','Twister'],
+    ['Wheelie'],
+    []
+]
+ENEMIES_IN_ARENAS = [
+    [],
+    ['Mr. Frosty','Mr. Frosty Ice Block'],
+    ['Grand Wheelie','Grand Wheelie Wheelie'],
+    ['Bugzzy','Bugzzy Ladybug'],
+    ['Bonkers','Bonkers Coconut','Drop Star'],
+    ['Fire Lion','Drop Star'],
+    []
+]
+
+#Helper Table that lists all the worlds in order. 
 WORLD_NAMES_INDEXED = [
     'Vegetable Valley',
     'Ice Cream Island',
@@ -402,6 +421,17 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
                 l_region = world.get_region(f'{WORLD_NAMES_INDEXED[i]} {j+1}')
                 if e in l:
                     l_region.connect(e_region,f'{WORLD_NAMES_INDEXED[i]} {j+1} {e}')
+
+    #Connect each enemy region to the overworld region if that enemy appears in a museum or Arena
+    for i in range(7):
+        world_name = WORLD_NAMES_INDEXED[i]
+        w_region = world.get_region(world_name)
+        for m_enemy in ENEMIES_IN_MUSEUMS[i]:
+            e_region = world.get_region(m_enemy)
+            w_region.connect(e_region,f'{world_name} Museum {m_enemy}', lambda state, wn = world_name: state.has(wn + ' Museum Key', world.player) )
+        for a_enemy in ENEMIES_IN_ARENAS[i]:
+            e_region = world.get_region(a_enemy)
+            w_region.connect(e_region,f'{world_name} Arena {a_enemy}', lambda state, wn = world_name: state.has(wn + ' Arena Key', world.player) )
                     
 
 

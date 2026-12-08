@@ -7,7 +7,7 @@ class Test_Ability_Shuffle_Basic(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True
+        'ability_shuffle' : True
     }
 
     def test_basic_abilities(self) -> None:
@@ -41,7 +41,7 @@ class Test_Ability_Scenarios_0(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Pengy' : 'UFO', #test_ufo_logic
                             'Hot Head' : 'Laser' #test_55_cannon_1
                             }
@@ -83,7 +83,7 @@ class Test_Ability_Scenarios_1(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Hot Head' : 'Hi-Jump', #test_55_cannon_2
                             }
     }
@@ -104,7 +104,7 @@ class Test_Ability_Scenarios_2(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Glunk' : 'UFO', #test_63_cannon_0 \/\/
                             'Poppy Bros. Jr.' : 'None',  
                             'Sir Kibble' : 'None',
@@ -132,7 +132,7 @@ class Test_Ability_Scenarios_3(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Poppy Bros. Jr.' : 'None',  #test_63_cannon_1a \/\/
                             'Sir Kibble' : 'Laser',
                             'Sword Knight' : 'None',
@@ -160,7 +160,7 @@ class Test_Ability_Scenarios_4(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Poppy Bros. Jr.' : 'None',  #test_63_cannon_1b \/\/
                             'Sir Kibble' : 'UFO',
                             'Sword Knight' : 'None',
@@ -188,7 +188,7 @@ class Test_Ability_Scenarios_5(KNIDLTestBase):
         'req_pieces_num' : 7,
         'req_pieces_prc' : 0,
         'advanced_logic' : False,
-        'enemy_ability_shuffle' : True,
+        'ability_shuffle' : True,
         'ability_plando' : {'Bonkers' : 'Burning',
                             ##EVERY ENEMY IN W1 + W2 + W3 assigned an ability that is NOT Burning
                             'Gip' : 'Fire',
@@ -212,9 +212,9 @@ class Test_Ability_Scenarios_5(KNIDLTestBase):
                             'Grand Wheelie' : 'None',
                             'Starman' : 'Hammer',
                             'Sword Knight' : 'Throw',
-                            'Bugsy' : 'None',
+                            'Bugzzy' : 'None',
                             'Sparky' : 'UFO',
-                            'Bugsy Ladybug' : 'None',
+                            'Bugzzy Ladybug' : 'None',
                             'Broom Hatter' : 'None',
                             'Coner' : 'None',
                             'Hot Head' : 'None',

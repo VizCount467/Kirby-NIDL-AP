@@ -16,7 +16,7 @@ from .items import ITEM_NAME_TO_ID, SIDE_DOORS_PER_WORLD, SIDE_DOOR_MAP
 import copy, logging, time
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO) #Set to CRITICAL for release
+logger.setLevel(logging.CRITICAL) #Set to CRITICAL for release
 client_logger = logging.getLogger('Client') #This logger prints to the AP client window.
 
 ###DATA
@@ -91,6 +91,8 @@ IW_SWITCHEXISTS_BITARR = 0x23C8 #, 0x23C9, 0x23CA
 KIRBY_X_ADR = 0x23CC
 KIRBY_Y_ADR = 0x2388
 MOUTH_ADR = 0x217B
+CURRENT_ABILITY_ADR = 0x217D
+MIKE_COUNTER_ADR = 0x217E
 BOSS_HP_ADR = 0x3A08
 LEVELS_CLEARED_ADR = 0x2384
 WORLDS_CLEARED_IW = 0x23E0
@@ -189,26 +191,27 @@ def cmd_show_abilitity_enemies(self, ability: str = ''): #How does a command wit
     "List all enemies that yield a certain ability, IF that ability is unlocked"
     #Define dupe enemies that shouldn't be shown
     Dupe_enemies = ('Poppy Bros. Jr. Roller (Apple)', 'Poppy Bros. Jr. Roller (Tomato)', 'Kracko Starman')
+    clean_ability = ability.capitalize()
     ctx = self.ctx
     #Is the ability valid
-    if not ability:
-        client_logger.info(f'USAGE: find ability Sword, find ability Hammer, et.')
-    elif not ability in ABILITY_LIST_INDEXED:
-        client_logger.info(f'Ability {ability} is not a valid KNiDL ability name!')
+    if not clean_ability:
+        client_logger.info(f'USAGE: find Sword, find Hammer, et.')
+    elif not clean_ability in ABILITY_LIST_INDEXED:
+        client_logger.info(f'Ability {clean_ability} is not a valid KNiDL ability name!')
     else:
         #Find if unlocked
-        ability_id = ITEM_NAME_TO_ID[ability]
+        ability_id = ITEM_NAME_TO_ID[clean_ability]
         ability_unlocked = False
         for received_item in ctx.items_received:
             if received_item.item == ability_id:
                 ability_unlocked = True
                 break
         if not ability_unlocked:
-            client_logger.info(f'Ability {ability} is not yet unlocked!')
+            client_logger.info(f'Ability {clean_ability} is not yet unlocked!')
         else:
-            client_logger.info(f'Listing all enemies that yield the {ability} ability:')
+            client_logger.info(f'Listing all enemies that yield the {clean_ability} ability:')
             for enemy in ctx.slot_data.get("enemy_ability_map").keys():
-                if ctx.slot_data.get("enemy_ability_map")[enemy] == ability:
+                if ctx.slot_data.get("enemy_ability_map")[enemy][0] == clean_ability and not enemy in Dupe_enemies:
                     client_logger.info(enemy)
 
 
@@ -220,7 +223,7 @@ knidl_client_commands = {
     'abilities': cmd_show_abilities,
     'hp': cmd_show_hp,
     'doors': cmd_show_OWdoors,
-    'find_ability' : cmd_show_abilitity_enemies
+    'find' : cmd_show_abilitity_enemies
     # "kill": cmd_receive_death, #Testing ONLY
 }
 
@@ -299,6 +302,8 @@ class KirbyNIDLClient(BizHawkClient):
         self.switchexists_bitarr = 0
         self.file_number = 0
         self.detected_death = False
+        self.current_ability_id = 0
+        self.current_mike_counter = 0
     
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -849,6 +854,32 @@ class KirbyNIDLClient(BizHawkClient):
                 await bizhawk.write(
                     ctx.bizhawk_ctx, color_flag_writes
                 )
+
+            #If Kirby gets the Mike ability and the "Mike Counter" variable is stuck at the default, kindly bump it to 3
+            if screen_mod in (0x8, 0x13):
+                (new_abilityb, mike_counterb) = await bizhawk.read(ctx.bizhawk_ctx, [
+                    (CURRENT_ABILITY_ADR, 1, "IWRAM"),
+                    (MIKE_COUNTER_ADR, 1, "IWRAM")
+                ])
+                new_ability_id = int.from_bytes(new_abilityb, "little")
+                new_mike_counter = int.from_bytes(mike_counterb, "little")
+                #Kirby gets the Mike ability: set counter to 3
+                if new_ability_id == 0x7 and self.current_ability_id != 0x7 and new_mike_counter == 255:
+                    logger.info('Mike Counter Adjustment: Kirby got New Mike')
+                    await bizhawk.write(ctx.bizhawk_ctx,
+                            [(MIKE_COUNTER_ADR, [3], "IWRAM")]
+                    )
+                    new_mike_counter = 3
+                #Mike Counter reset to 255 between rooms: set counter back to what it was
+                elif new_ability_id == 0x7 and new_mike_counter > 3:
+                    logger.info('Mike Counter Adjustment: Room transition w/Mike')
+                    await bizhawk.write(ctx.bizhawk_ctx,
+                            [(MIKE_COUNTER_ADR, [self.current_mike_counter], "IWRAM")]
+                    )
+                    new_mike_counter = self.current_mike_counter
+                self.current_ability_id = new_ability_id
+                self.current_mike_counter = new_mike_counter
+
 
             #Reset various "send check only once" switches once we're out of their screen mod context
             if not screen_mod == 0xA:
