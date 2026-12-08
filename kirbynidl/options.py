@@ -43,7 +43,7 @@ class AbilityPlando(OptionDict): #result is a Dictionary accessible as world.opt
     """Plando abilities onto specific enemies, ie 'Waddle Dee' : 'Hammer' .
     For a complete list of enemies, check the spoiler log for a game generated with shuffle on.
     Does not work with the Light ability; this ability is locked to its original enemy.
-    Some combinations may throw logic errors"""
+    Some extremely restrictive combinations may throw logic errors"""
     display_name = "Ability Plando"
     schema = Schema({
         Optional(str): str

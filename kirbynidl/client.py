@@ -185,6 +185,33 @@ def cmd_show_OWdoors(self):
         if i < 6 and do_print_gap:
             client_logger.info(' ')
 
+def cmd_show_abilitity_enemies(self, ability: str = ''): #How does a command with an argument work??
+    "List all enemies that yield a certain ability, IF that ability is unlocked"
+    #Define dupe enemies that shouldn't be shown
+    Dupe_enemies = ('Poppy Bros. Jr. Roller (Apple)', 'Poppy Bros. Jr. Roller (Tomato)', 'Kracko Starman')
+    ctx = self.ctx
+    #Is the ability valid
+    if not ability:
+        client_logger.info(f'USAGE: find ability Sword, find ability Hammer, et.')
+    elif not ability in ABILITY_LIST_INDEXED:
+        client_logger.info(f'Ability {ability} is not a valid KNiDL ability name!')
+    else:
+        #Find if unlocked
+        ability_id = ITEM_NAME_TO_ID[ability]
+        ability_unlocked = False
+        for received_item in ctx.items_received:
+            if received_item.item == ability_id:
+                ability_unlocked = True
+                break
+        if not ability_unlocked:
+            client_logger.info(f'Ability {ability} is not yet unlocked!')
+        else:
+            client_logger.info(f'Listing all enemies that yield the {ability} ability:')
+            for enemy in ctx.slot_data.get("enemy_ability_map").keys():
+                if ctx.slot_data.get("enemy_ability_map")[enemy] == ability:
+                    client_logger.info(enemy)
+
+
 
 #List of custom commands allowed by the client
 knidl_client_commands = {
@@ -192,7 +219,8 @@ knidl_client_commands = {
     'starrod': cmd_show_starrod,
     'abilities': cmd_show_abilities,
     'hp': cmd_show_hp,
-    'doors': cmd_show_OWdoors
+    'doors': cmd_show_OWdoors,
+    'find_ability' : cmd_show_abilitity_enemies
     # "kill": cmd_receive_death, #Testing ONLY
 }
 

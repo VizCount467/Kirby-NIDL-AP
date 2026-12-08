@@ -9,6 +9,7 @@ from BaseClasses import MultiWorld
 # Imports of your world's files must be relative.
 from . import items, locations, regions, rules, web_world, rom
 from .regions import ENEMY_ABILITY_MAP
+from .rom import KirbyNIDLPatch, write_tokens
 from . import options as kirbynidl_options  # rename due to a name conflict with World.options
 import copy
 
@@ -72,23 +73,27 @@ class KirbyNIDLWorld(World):
     def get_filler_item_name(self) -> str:
         return items.get_random_filler_item_name(self)
 
-    #Needed for the client to have access to any player-controlled options
+    #Needed for the client to have access to any player-controlled options, or other thing that only the gen process would know
     def fill_slot_data(self) -> Mapping[str, Any]:
-        # If you need access to the player's chosen options on the client side, there is a helper for that.
-        return self.options.as_dict(
+        #options are always part of the slot data
+        slot_dict = self.options.as_dict(
             'death_link',
             "pieces_in_pool", "req_pieces_num", "req_pieces_prc", 
-            "warp_station_skips", "enemy_ability_shuffle", "ability_plando"
+            "warp_station_skips", "enemy_ability_shuffle", "ability_plando",
             "advanced_logic",
             "lock_bonus_doors", "lock_copy_abilities", 
             "starting_vitality","max_vitality"
         )
+        #So is the enemy ability map, even if it's unchanged
+        slot_dict['enemy_ability_map'] = self.enemy_ability_map
+        return slot_dict
 
     #Is this function being called?
     def generate_output(self, output_directory: str) -> None:
         
         patch = rom.KirbyNIDLPatch(player=self.player, player_name=self.player_name)
         patch.write_file("data/KNDL_AP_v0.bsdiff", pkgutil.get_data(__name__, "data/KNDL_AP_v0.bsdiff"))
+        write_tokens(self, patch) #Everything not in the base patch covered here; see Rom.py
         out_file_name = self.multiworld.get_out_file_name_base(self.player)
         patch.write(os.path.join(output_directory, f"{out_file_name}{patch.patch_file_ending}"))
 

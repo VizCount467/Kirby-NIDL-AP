@@ -103,7 +103,9 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 - 12/2/26
     - Continue debugging Ability Shuffle and Ability Shuffle tests
 - 12/3/26
-    - Complete Debugging for Ability Shuffle Logic. 
+    - Complete Debugging for Ability Shuffle Logic.
+- 12/7/26
+    - Add at-gen / at-patch token writing for ability shuffle. QA to follow. 
 
 
 ## Credits and Shout-Outs
