@@ -85,8 +85,9 @@ Starting a new file with collected items will cause all collected items to be aw
     Randomizes the copy ability given by every enemy, midboss, and inhalable boss projectile in the game, with some restrictions. Great for Replayability!
     - Each copy ability will be obtainable from at least one source that is always accessible (ie, not from a World Boss that can't be refought)
         - This includes Crash, Mike, UFO, and even "no ability". Everything will appear at least once!
-    - The Light ability is never randomized, and the enemy it normally comes from will always have it
+    - The Light ability is never randomized, and the enemy it normally comes from will always have it, due to it being totally useless outside dark rooms.
     - All items are garaunteed to be collectable (as in, at least one enemy in the Big Switch section of 6-3 will have Laser OR UFO)
+    - Need an ability and don't know where to find it during gameplay? Use the "/find {ability}" command in the client
 
 - `Ability Plando`
     Controls ability shuffle, allowing you to assign any copy ability to any enemy in the game, ie Waddle Dee : Hammer, Sparky : Freeze. Works even without Ability Shuffle active!
@@ -122,4 +123,4 @@ Starting a new file with collected items will cause all collected items to be aw
     Lists all currently unlocked bonus doors in the overworld (Museums, Arenas, Minigames). Useful if you want to know if a door is accessible without having to travel there.  
 
 - `/find {ability}`
-    Lists all enemies that yield the specified Copy Ability, ie "/find Hammer". Works with or without ability shuffle on. 
+    Lists all enemies that yield the specified Copy Ability, ie "/find Hammer", if that ability has been unlocked. Works with or without ability shuffle on. 

@@ -17,7 +17,7 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 
 - Locations
     - All level clears
-    - All world bosses
+    - All World Bosses
     - All in-level consumable items (Pep Drinks, 1ups, Candy, Maxim Tomatoes)
     - All Big Switches
     - All Arenas
@@ -26,7 +26,7 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Consumable Pickups (Pep Drinks, 1ups, Maxim Tomatoes, Invincibility Candy)
         - Health items are not awarded immediately, but added to a "Bank". HP is automatically restored from the bank as you take damage.
         - Consumable items are single-use. If you quit and re-open the same save file on the same saved game, you will not receive items received during the last session (the HP bank also resets)
-    - Star Rod Pieces - unlocks world Boss and next world
+    - Star Rod Pieces - unlocks World Boss and next world
     - Unlock Copy Abilities 
     - Unlock Minigames (Bomb Rally, Air Grind, Quick Draw) and other bonus doors (Arena, Museum, Warp Station) for each world
         - NOTE: Doors that are NOT locked behind big switches in the vanilla game, ie the World 1 Museum, start as locked. All possible doors are shuffled in!
