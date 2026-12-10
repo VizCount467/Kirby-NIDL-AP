@@ -11,12 +11,14 @@
 ;LABELS
 ; ============================
 
-.definelabel FreeROM, 0x087E4000
+.definelabel FreeROM1, 0x087E4000
+.definelabel Level_Map_Table, 0x087E8800
 
 .definelabel DoorLockControlByte, 0x030078A0
 .definelabel DoorLockSFXControl, 0x030078A3
 .definelabel ItemAwardControlByte, 0x030078A8
 .definelabel HealCounter, 0x030078A9
+.definelabel LevelShuffleActive, 0x030078AA
 .definelabel DoorLock_ControlPanel, 0x030078B0
 .definelabel Mouthguard_ControlPanel, 0x030078C0
 
@@ -56,6 +58,9 @@
 
 .definelabel Big_Switch_Exists_Check, 0x080B5242
 .definelabel Current_World_Progression_Check, 0x08028500
+
+.definelabel Level_Number_Load, 0x080250D0
+.definelabel Resume_Level_Number_Load, 0x080250DC
 
 
 ;All functions below end with bx rN, so set lr before calling them
@@ -128,10 +133,17 @@
     nop
     .pool
 
+;Hijack the routine that loads the level number to jump to custom code that replaces the level and world IW values, redirecting the destination. Assuming it override 4 lines
+.org Level_Number_Load
+    ldr r1, = FreeROM_DoorRedirect+1
+    bx r1
+    .pool
+
+
 ; ============================
 ; CUSTOM CODE
 ; ============================
-.org FreeROM
+.org FreeROM1
 .area 0x4000 ;make it bigger if we need, I guess
 FreeROM_ClientCheck:
     push {r0, r1, lr} ;Store these from the original position update function
@@ -400,6 +412,66 @@ FreeROM_Mix_Screen:
 
 .pool
 
+FreeROM_DoorRedirect:
+;DO NOT touch r5 or any higher registers; r5 contains the ROM address for some level data
+
+    ;Check if level shuffle is active. If not, fulfill the OG procedure and jump back
+    ldr r1, =LevelShuffleActive
+    ldrb r0, [r1]
+    cmp r0, #0x0
+    beq @@Fulfill_OG_Sequence_Loads
+
+    ;Level shuffle IS active. Find the source level -- world from WL modifier, Level from the r5 ROM value +8, and combine into a halfword in r2
+    ldr r0, = WorldLevel_Modifier
+    ldrb r1, [r0]
+    lsl r1, #0x8
+    ldrh r0, [r5, #0x8]
+    add r2, r0, r1
+
+    ;Now set r3 to the Level Map Table ADR, and put the table value, ie 0103 in r1.
+    ldr r3, = Level_Map_Table
+    ldrh r1, [r3]
+
+    ;If r1 and r2 match, copy the Level Map Table destination value to r2. If not, increment pointer r3 by 4
+@@Level_Table_Search_Loop: 
+    cmp r1, r2
+    beq @@Found_Source_Level
+    add r3, #0x4
+    ldrh r1, [r3] ;load new value from pointer r3
+    b @@Level_Table_Search_Loop
+@@Found_Source_Level:
+    ldrh r2, [r3, #0x2] ;destination level, ie 0102, is right next to the source level
+
+    ;Destination Level/World value is now in r2. Extract the individual Level and World numbers to r0 and r1
+    lsr r1, r2, #0x8 ;World byte in r1
+    lsl r0, r2, #0x18
+    lsr r0, #0x18 ;A little overkill, but thorough (AI Assisted lines). Level byte in r0
+
+    ;Perform a modified version of the load assignments from the OG sequence
+    ldr r2, = World_Modifier
+    strb r1, [r2] ;World to the World Modifier
+    ldr r2, = WorldLevel_Modifier
+    strb r0, [r2] ;Level to the WL modifer
+
+    ;Clean r3 and jump back
+    mov r3, #0x0
+    ldr r0, = Resume_Level_Number_Load+1
+    bx r0
+
+@@Fulfill_OG_Sequence_Loads: 
+    ;Fulfill original sequence of copying the WL modifier value to the World modifier IW ADR
+    ldr r2, = World_Modifier
+    ldr r1, = WorldLevel_Modifier
+    ldrb r0, [r1]
+    strb r0, [r2]
+    ;And also the level data value from the r5 ROM ADR (+8) to the WL modifier IW ADR
+    ldrh r0, [r5, #0x8]
+    strb r0, [r1]
+    ldr r0, = Resume_Level_Number_Load+1
+    bx r0
+.pool
+
+
 
 
 
@@ -661,5 +733,14 @@ FreeROM_DoorLock:
 .pool 
 
 .endarea
+
+.org Level_Map_Table ;Reserved space for level map table in use during level shuffle. Actual needed size is 4 bytes * 27 levels = 108 bytes.
+;Format Source, Destination. If 1-4 maps to 6-3, the table entry should be 0003 0502 (technically 0300 0205 due to little-endianness)
+;Note that if the bytes end up getting reversed in the custom code due to little-endianness, enter the whole table in "reverse" (Level-World) order into ROM
+;Actually, little-endian loading will probably correct for it automatically
+;Also note that to match the in-RAM notation, World 1 is 0 (00) and Level 1 is 0 (00). Meaning that as a failsafe, the system will send you to 1-1
+.area 0x400
+.endarea
+
 
 .close

@@ -88,6 +88,8 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Add missing arena/museum enemy region rules
     - Add "Mike Correction" procedure in Client.py for Mike to work with Ability Shuffle
     - Prep Docs for Release
+- 12/9/26
+    - Add hook for level entrance redirection in ASM for level shuffle
 
 ## Credits and Shout-Outs
 
