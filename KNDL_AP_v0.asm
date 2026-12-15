@@ -622,11 +622,11 @@ FreeROM_DoorLock:
 
     ;;World 2
     .halfword 0x0C02 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
+    .halfword 0x0F07 ;1=level 1
+    .halfword 0x0A10 ;2=level 2
+    .halfword 0x1211 ;3=level 3
+    .halfword 0x0510 ;4=level 4
+    .halfword 0x0E1E ;5=level 5
     .halfword 0x0000 ;6=level 6
     .halfword 0x0E15 ;7=Bomb Rally
     .halfword 0x0606 ;8=Air Grind
@@ -640,12 +640,12 @@ FreeROM_DoorLock:
 
     ;;World 3
     .halfword 0x2602 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
-    .halfword 0x0000 ;6=level 6
+    .halfword 0x2A06 ;1=level 1
+    .halfword 0x2307 ;2=level 2
+    .halfword 0x1E08 ;3=level 3
+    .halfword 0x1808 ;4=level 4
+    .halfword 0x1007 ;5=level 5
+    .halfword 0x0B07 ;6=level 6
     .halfword 0x0000 ;7=Bomb Rally
     .halfword 0x0D02 ;8=Air Grind
     .halfword 0x120C ;9=Quick Draw
@@ -658,12 +658,12 @@ FreeROM_DoorLock:
 
     ;;World 4
     .halfword 0x1302 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
-    .halfword 0x0000 ;6=level 6
+    .halfword 0x1007 ;1=level 1
+    .halfword 0x0B0A ;2=level 2
+    .halfword 0x0614 ;3=level 3
+    .halfword 0x1116 ;4=level 4
+    .halfword 0x0E22 ;5=level 5
+    .halfword 0x0525 ;6=level 6
     .halfword 0x0803 ;7=Bomb Rally
     .halfword 0x0000 ;8=Air Grind
     .halfword 0x030C ;9=Quick Draw
@@ -676,12 +676,12 @@ FreeROM_DoorLock:
 
     ;;World 5
     .halfword 0x0302 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
-    .halfword 0x0000 ;6=level 6
+    .halfword 0x0703 ;1=level 1
+    .halfword 0x0409 ;2=level 2
+    .halfword 0x090A ;3=level 3
+    .halfword 0x0B13 ;4=level 4
+    .halfword 0x0F21 ;5=level 5
+    .halfword 0x1027 ;6=level 6
     .halfword 0x0C02 ;7=Bomb Rally
     .halfword 0x100A ;8=Air Grind
     .halfword 0x0424 ;9=Quick Draw
@@ -694,12 +694,12 @@ FreeROM_DoorLock:
 
     ;;World 6
     .halfword 0x0902 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
-    .halfword 0x0000 ;6=level 6
+    .halfword 0x1307 ;1=level 1
+    .halfword 0x0D0B ;2=level 2
+    .halfword 0x1013 ;3=level 3
+    .halfword 0x0E1A ;4=level 4
+    .halfword 0x0C20 ;5=level 5
+    .halfword 0x0A28 ;6=level 6
     .halfword 0x1412 ;7=Bomb Rally
     .halfword 0x0616 ;8=Air Grind
     .halfword 0x1024 ;9=Quick Draw
@@ -712,12 +712,12 @@ FreeROM_DoorLock:
 
     ;;World 7
     .halfword 0x0B02 ;0=prev
-    .halfword 0x0000 ;1=level 1
-    .halfword 0x0000 ;2=level 2
-    .halfword 0x0000 ;3=level 3
-    .halfword 0x0000 ;4=level 4
-    .halfword 0x0000 ;5=level 5
-    .halfword 0x0000 ;6=level 6
+    .halfword 0x0D06 ;1=level 1
+    .halfword 0x0F0A ;2=level 2
+    .halfword 0x110F ;3=level 3
+    .halfword 0x0E14 ;4=level 4
+    .halfword 0x0C18 ;5=level 5
+    .halfword 0x091C ;6=level 6
     .halfword 0x0605 ;7=Bomb Rally
     .halfword 0x0000 ;8=Air Grind
     .halfword 0x0000 ;9=Quick Draw

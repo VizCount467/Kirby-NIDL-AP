@@ -101,6 +101,10 @@ class KirbyNIDLWorld(World):
     #Handle writing custom stuff to the spoiler log (ie, ability shuffle)
     def write_spoiler(self, spoiler_handle: TextIO) -> None:
         if self.options.ability_shuffle:
-            spoiler_handle.write(f"\nKNiDL Copy Abilities ({self.multiworld.get_player_name(self.player)}):\n")
+            spoiler_handle.write(f"\nKNiDL Abiltity Shuffle ({self.multiworld.get_player_name(self.player)}):\n")
             for e in self.enemy_ability_map:
                 spoiler_handle.write(f"{e}: {self.enemy_ability_map[e][0]}\n")
+        if self.options.level_shuffle:
+            spoiler_handle.write(f"\nKNiDL Level Shuffle: ({self.multiworld.get_player_name(self.player)}):\n")
+            for (source,dest) in self.level_shuffle_map.items():
+                spoiler_handle.write(f"{source} -> {dest}\n")

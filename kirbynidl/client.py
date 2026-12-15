@@ -175,11 +175,16 @@ def cmd_show_hp(self):
     client_logger.info(f'With the current max HP of {client.kirby_max_hp}, Pep Drinks are worth {pep_drink_hp} HP, and Maxim Tomatoes are worth {tomato_hp} HP.')
 
 def cmd_show_OWdoors(self):
-    "List all unlocked Overworld bonus doors by World"
+    "List all unlocked Overworld doors by World"
     client = self.ctx.client_handler
-    client_logger.info('Listing all currently unlocked bonus doors in the Overworld:')
+    client_logger.info('Listing all currently unlocked doors in the Overworld:')
     for i in range(7):
         do_print_gap = False
+        if self.ctx.slot_data.get("lock_levels") == True: #List unlocked levels if the lock levels option is on
+            for j in range(LEVELS_PER_WORLD_INDEX[i]):
+                dn = WORLD_NAMES_INDEXED[i] + ' ' + str(j+1)
+                if not dn in client.locked_door_names:
+                    client_logger.info(dn)
         for sd in SIDE_DOORS_PER_WORLD[i]:
             dn = WORLD_NAMES_INDEXED[i] + ' ' + SIDE_DOOR_MAP[int(sd)-1]
             if not dn in client.locked_door_names:
@@ -512,6 +517,14 @@ class KirbyNIDLClient(BizHawkClient):
                      (KIRBY_MAX_HP_ADR,[hp_val],'EWRAM')
                      ]
                 )
+
+                #Add level doors to the locked door list, if the option is on
+                if ctx.slot_data.get("lock_levels") == True:
+                    for i in range(7):
+                        for j in range(LEVELS_PER_WORLD_INDEX[i]):
+                            self.locked_door_names.append(f'{WORLD_NAMES_INDEXED[i]} Level {j}')
+
+
                 self.initial_flags_written = True
                 self.level_status_updated = True
 
@@ -624,8 +637,10 @@ class KirbyNIDLClient(BizHawkClient):
 
                     if received_item_name.endswith(' Key'):
                         #Remove the corresponding entry of the Key item from the list of locked doors
-                        logger.debug(f'removing lock for Key item {ITEM_ID_TO_NAME[received_item.item]}')
+                        logger.debug(f'Removing lock for Key item {ITEM_ID_TO_NAME[received_item.item]}')
                         dn = received_item_name[:-4] #minus Key, ie 'Vegetable Valley Bomb Rally'
+                        if dn[-1].isdigit():
+                            dn = dn.replace(dn[-1],'Level ' + dn[-1]) #Vegetable Valley 1 -> Vegetable Valley Level 1
                         if dn in self.locked_door_names:
                             self.locked_door_names.remove(dn)
 
@@ -686,7 +701,7 @@ class KirbyNIDLClient(BizHawkClient):
                     door_bits = []
                     for ldn in self.locked_door_names:
                         if w in ldn:
-                            door_type = ldn.split(w)[1].strip() #Map the door in the locked door list to its index in the bit array
+                            door_type = ldn.split(w)[1].strip() #Map the door in the locked door list to its index in the bit array, ie 'Vegetable Valley Bomb Rally' -> 'Bomb Rally'
                             door_bitarr_index = DOOR_NAME_TO_BIT_MAP.index(door_type)
                             door_bits.append(door_bitarr_index)
                     door_bitarr = sum(1 << b for b in door_bits) #compile the bit indexes in a single bit array number

@@ -92,6 +92,11 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Add hook for level entrance redirection in ASM for level shuffle
 - 12/14/26
     - Add generation logic for level shuffle and level lock options
+- 12/15/26
+    - Add coordinates for level doors to patch
+    - Add client handling for level lock
+    - Add level shuffle table to spoiler log write
+    - Add Throw to Advanced Logic for 6-1 Big Switch
 
 ## Credits and Shout-Outs
 

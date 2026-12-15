@@ -595,8 +595,13 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                 lambda state, : can_use_ability(state, world,  'Hammer'))
 
     ###WORLD 6
-    set_rule(world.get_location("Orange Ocean 1 - Big Switch"), #Break metal block below
-        lambda state, : can_use_any_ability(state, world,  ('Wheel','Hammer','Stone')))
+    if not world.options.advanced_logic:
+        set_rule(world.get_location("Orange Ocean 1 - Big Switch"), #Break metal block below
+                lambda state, : can_use_any_ability(state, world,  ('Wheel','Hammer','Stone')))
+    else:
+        set_rule(world.get_location("Orange Ocean 1 - Big Switch"), #Advanced logic adds Throw
+                lambda state, : can_use_any_ability(state, world,  ('Wheel','Hammer','Stone','Throw')))
+        
     set_rule(world.get_location("Orange Ocean 2 - Big Switch"),
         lambda state, : can_pound_stake(state,world))
 
