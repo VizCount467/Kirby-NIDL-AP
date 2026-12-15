@@ -79,9 +79,10 @@ class KirbyNIDLWorld(World):
         slot_dict = self.options.as_dict(
             'death_link',
             "pieces_in_pool", "req_pieces_num", "req_pieces_prc", 
-            "warp_station_skips", "ability_shuffle", "ability_plando",
+            "warp_station_skips", 
+            "ability_shuffle", "ability_plando", "level_shuffle", "level_plando",
             "advanced_logic",
-            "lock_bonus_doors", "lock_copy_abilities", 
+            "lock_levels", "lock_bonus_doors", "lock_copy_abilities", 
             "starting_vitality","max_vitality"
         )
         #So is the enemy ability map, even if it's unchanged

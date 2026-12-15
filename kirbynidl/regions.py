@@ -5,6 +5,7 @@ if TYPE_CHECKING:
 #See locations.py for explanation of this boilerplate
 
 from BaseClasses import Region #,Entrance
+import copy
 
 ENEMY_LIST_INDEXED = [
     'Drop Star',
@@ -345,6 +346,17 @@ WORLD_NAMES_INDEXED = [
 #Number of levels in world {[index]+1}
 LEVELS_PER_WORLD_INDEX = (4,5,6,6,6,6,6)
 
+#Number of SPHERE 1 checks in each level, normal logic, ie [0][1] = 3 for three checks in 1-2. Needed for level shuffle logic
+SPHERE1_LOCS_PER_LEVEL = [
+    [2,3,2,4],
+    [2,4,2,4,5],
+    [3,5,3,4,3,10],
+    [2,3,4,1,7,3],
+    [5,3,2,6,2,3],
+    [3,4,5,5,3,3],
+    [2,7,8,2,2,8]
+]
+
 region_names = []
 for i, world_name in enumerate(WORLD_NAMES_INDEXED):
     region_names.append(world_name)
@@ -374,16 +386,7 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
     #You can also init an entrance object and use entrance.connect(region)
     #Note that entrances are 1-way, but logic assumes you can always get to an earlier if you go to a later region (ie, game reset)
 
-    #Connect all level regions to their parent world region via connections named like "Vegetable Valley 1 Door". These connections have no requirements
-    for world_name in WORLD_NAMES_INDEXED:
-        w = world.get_region(world_name)
-        for rn in region_names:
-            if rn.startswith(world_name + ' '):
-                r = world.get_region(rn)
-                w.connect(r, rn + " Door") 
-
-    #Connect all world regions to each other in sequence with Star Rod Pieces as the requirement
-    #Do the Star Rod calculation from options
+    ###Do the Star Rod calculation from options
     if world.options.req_pieces_prc == 0:
         req_pieces = world.options.req_pieces_num
     else:
@@ -395,6 +398,91 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
     #Calculate the required pieces for each boss
     req_pieces_per_boss = int(req_pieces/7)
 
+    ###If level shuffle is on, create a random world.level_shuffle_map
+    if world.options.level_shuffle:
+        world.level_shuffle_map = dict()
+        #Make a list of strings for every level
+        Level_map_strings = []
+        for w in range(7):
+            for l in range(LEVELS_PER_WORLD_INDEX[w]):
+                Level_map_strings.append(f'{w}-{l}')
+        available_dests = copy.copy(Level_map_strings)
+        available_sources = copy.copy(Level_map_strings)
+        #Assign the pairing from the level plando, if any
+        for (source, dest) in world.options.level_plando.items():
+            if not source in Level_map_strings or not dest in Level_map_strings:
+                raise Exception(f"YAML Error: entry {source} : {dest} in KNiDL Level Plando is invalid! (correct format '1-1' : '7-6)")
+            if not source in available_sources:
+                raise Exception(f"YAML Error: source level {source} entered multiple times in KNiDL!")
+            if not dest in available_dests:
+                raise Exception(f"YAML Error: destination level {dest} entered multiple times in KNiDL!")
+            world.level_shuffle_map[source] = dest
+            available_dests.remove(dest)
+            available_sources.remove(source)
+        if not len(available_dests) == len(available_sources):
+            raise Exception("YAML Error: conflicting entries in KNiDL Level Plando")
+        
+        #Check star rod progression. If the plando'd result doesn't satisfy it, raise an Exception
+        sphere1_locs_w1 = 0
+        for i in range(4):
+            try:
+                (dest_w, dest_l) = world.level_shuffle_map[f'1-{i+1}'].split('-')
+            except KeyError:
+                (dest_w, dest_l) = ('1','2') #Assume 1-2 with 3 sphere locations if unassigned
+            dest_w = int(dest_w) - 1 
+            dest_l = int(dest_l) - 1
+            if world.options.lock_levels:
+                level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l] - 1 #-1 if keys are on, minus 1 for the level key, assuming you'll have to go through every level
+            else:
+                level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l]
+            sphere1_locs_w1 += level_locs
+        if sphere1_locs_w1 < req_pieces_per_boss:
+            raise Exception("YAML Error: Specified World 1 levels don't have enough locations in KNiDL!")
+
+        #Randomize source-dest of all remaining levels. If the result doesn't satisfy star rod requirements, randomize again until it does
+        level_shuffle_star_rod_satisfied = False
+        while not level_shuffle_star_rod_satisfied:
+            world.random.shuffle(available_dests)
+            for i in range(len(available_dests)):
+                world.level_shuffle_map[available_sources[i]] = available_dests[i]
+            #Check star rod requirements
+            sphere1_locs_w1 = 0
+            for i in range(4):
+                (dest_w, dest_l) = world.level_shuffle_map[f'1-{i+1}'].split('-')
+                dest_w = int(dest_w) - 1 
+                dest_l = int(dest_l) - 1
+                if world.options.lock_levels:
+                    level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l] - 1
+                else:
+                    level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l]
+                sphere1_locs_w1 += level_locs
+            if sphere1_locs_w1 >= req_pieces_per_boss:
+                level_shuffle_star_rod_satisfied = True
+
+
+    #Connect all level regions to their parent world region via connections named like "Vegetable Valley 1 Door".
+    #If level lock is on, these connections require the key item.
+    #If level shuffle is on, consult the level shuffle map to make the connection
+    for w in range(7):
+        w_region = world.get_region(WORLD_NAMES_INDEXED[w])
+        for l in range(LEVELS_PER_WORLD_INDEX[w]):
+            if world.options.level_shuffle:
+                source_str = f"{w}-{l}"
+                (dest_w, dest_l) = world.level_shuffle_map[source_str].split('-')
+                dest_w = int(dest_w) - 1
+                dest_l = int(dest_l) - 1
+            else:
+                (dest_w, dest_l) = (w,l)
+            dest_name = f'{WORLD_NAMES_INDEXED[dest_w]} {dest_l+1}'
+            source_name = f'{WORLD_NAMES_INDEXED[w]} {l+1}'
+            l_region = world.get_region(dest_name)
+            if world.options.lock_levels:
+                w_region.connect(l_region, f'{source_name} Door',
+                                 lambda state, ln = source_name: state.has(f'{ln} Key', world.player, ln))
+            else:
+                w_region.connect(l_region, f'{source_name} Door')
+
+    ###Connect all world regions to each other in sequence with Star Rod Pieces as the requirement
     for i, world_name in enumerate(WORLD_NAMES_INDEXED[:-1]):
         w_current = world.get_region(world_name)
         w_next = world.get_region(WORLD_NAMES_INDEXED[i+1])

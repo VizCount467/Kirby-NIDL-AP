@@ -5,7 +5,7 @@ if TYPE_CHECKING:
 #See locations.py for explanation of this boilerplate
 
 from BaseClasses import Item, ItemClassification
-from .regions import WORLD_NAMES_INDEXED
+from .regions import WORLD_NAMES_INDEXED, LEVELS_PER_WORLD_INDEX
 
 # Every item must have a unique integer ID associated with it.
 # We will have a lookup from item name to ID here that, in world.py, we will import and bind to the world class.
@@ -58,6 +58,14 @@ for i in range(len(WORLD_NAMES_INDEXED)):
     for sd in SIDE_DOORS_PER_WORLD[i]:
         item_name = f'{WORLD_NAMES_INDEXED[i]} {SIDE_DOOR_MAP[int(sd)-1]} Key'
         ITEM_TABLE_READABLE[item_name] = 200 + (i+1)*10 + int(sd)
+
+##Add the Level Unlocks. Format 3YZ, where Y is the world number and z is the level number, 1-indexed.
+#Even though they only exist when the option is enabled, they must be in the item table
+for w in range(7):
+    for l in range(LEVELS_PER_WORLD_INDEX[w]):
+        item_name = f'{WORLD_NAMES_INDEXED[w]} {l+1} Key'
+        ITEM_TABLE_READABLE[item_name] = 300 + (w+1)*10 + l+1
+
 #print(ITEM_TABLE_READABLE)
 KNIDL_BASE_ID = 2742740
 ITEM_NAME_TO_ID = {
@@ -102,7 +110,9 @@ def create_classified_item(world: KirbyNIDLWorld, name: str) -> KirbyNIDLItem:
     elif name == 'Sleep':
         classification = ItemClassification.trap
     elif 'Key' in name:
-        if 'Arena' in name or 'Warp Station' in name or 'Museum' in name: #Only Arena keys are progression, Minigames are fluff, Museums and Warp Stations aren't all that useful but can be in rules still
+        if any(char.isdigit() for char in name): #Is a level key, obviously progression
+            classification = ItemClassification.progression
+        elif 'Arena' in name or 'Warp Station' in name or 'Museum' in name: #Only Arena keys are progression, Minigames are fluff, Museums and Warp Stations aren't all that useful but can be in rules still
             classification = ItemClassification.progression
         else:
             classification = ItemClassification.filler
@@ -121,23 +131,28 @@ def create_classified_item(world: KirbyNIDLWorld, name: str) -> KirbyNIDLItem:
 #in which point that option set is invalid, but that's later
 def create_all_items(world: KirbyNIDLWorld) -> None:
     # Creating items should generally be done via the world's create_item method.
-    # First, create a list containing all the items that always exist 
+
+    # Star Rod pieces. Always exist
     itempool: list[Item] = []
     for _ in range(world.options.pieces_in_pool):
         itempool.append(world.create_item("Star Rod Piece"))
+
     #Handle vitality computation from options
     vitality_count = world.options.max_vitality - world.options.starting_vitality
     if vitality_count < 0:
         raise Exception('Error in vitality options: Starting Vitality cannot be less than Max Vitality!')
     for _ in range(vitality_count):
         itempool.append(world.create_item("Vitality"))
+
+    #Handle everything else: abilities and door keys
     for k in ITEM_TABLE_READABLE.keys():
         if ITEM_TABLE_READABLE[k] > 50 and ITEM_TABLE_READABLE[k] < 75: #Item is an ability -- in the range of those item ID's
             if world.options.lock_copy_abilities: #Create copy ability items if locked in options. else, give them to starting inventory
                 itempool.append(world.create_item(k))
             else:
                 world.push_precollected(world.create_item(k))
-        if ITEM_TABLE_READABLE[k] > 200: #Item is a side door key
+
+        elif ITEM_TABLE_READABLE[k] > 200 and ITEM_TABLE_READABLE[k] < 300: #Item is a side door key
             if world.options.lock_bonus_doors: #If side doors are locked, add keys to item pool. Else, add to starting inventory (Except WS keys if WS skips are on)
                 itempool.append(world.create_item(k))
             else:
@@ -145,6 +160,10 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
                     itempool.append(world.create_item(k))
                 else:
                     world.push_precollected(world.create_item(k))
+
+        elif ITEM_TABLE_READABLE[k] > 300: #Item is a level key. Only exists if the option is enabled
+            if world.options.lock_levels:
+                itempool.append(world.create_item(k))
         
 
     #Now find how much filler to place

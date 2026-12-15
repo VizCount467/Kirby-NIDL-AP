@@ -2,16 +2,11 @@ from dataclasses import dataclass
 from schema import Schema, Optional
 from Options import Choice, Range, Toggle, DefaultOnToggle,  OptionSet, PerGameCommonOptions, DeathLink, OptionDict
 
-##Not to be implemented until much later, if ever, because it would hugely complicate ability access logic
-# class LockLevelDoors(Toggle):
-#     """Locks all doors to normal levels in the overworld until a Key item is collected. Adds level keys to the item pool."""
-#     display_name = "Lock Normal Level Doors"
-
-class NumberStarRod(Range):
+class NumberStarRod(Range): #Note: the maximum number of pieces allowable is 7 x 7 + 6 = 55. 7 worlds x 7 free slots in W1 with level keys on, plus 6 extra as a remainder
     """Number of Star Rod Pieces in the item pool"""
     display_name = "Number of Star Rod Pieces"
     range_start = 7
-    range_end = 56
+    range_end = 55
     default = 7
 
 class ReqNumStarRod(Range):
@@ -49,9 +44,29 @@ class AbilityPlando(OptionDict): #result is a Dictionary accessible as world.opt
         Optional(str): str
     })
 
+class LevelShuffle(Toggle):
+    "Shuffle the order of levels in the Overworld. Any door can lead to any level in the game!"
+    display_name = 'Level Shuffle'
+
+class LevelPlando(OptionDict): #result is a Dictionary accessible as world.options.ability_plando
+    """Plando levels onto certain locations in the overworld, ie '1-1' : '7-6' for the Vegetable Valley 1 door to lead to Rainbow Resort 6. 
+    Requires level shuffle to be active.
+    All levels must appear once as a destination, and each overworld door must have a unique destination.
+    Configurations that violate this rule will result in Logic Errors. Any level not specfied will be shuffled via Level Shuffle
+    """
+    display_name = "Level Plando"
+    schema = Schema({
+        Optional(str): str
+    })
+
 class AdvancedLogic(Toggle):
     """Incorporates various difficult, obscure, or unintuitive tricks into item placement logic. Check game page for more info"""
     display_name = 'Advanced Logic'
+
+class LockLevels(Toggle):
+    """Lock individual levels until a key item is obtained. Adds a level key for each of the 39 levels to the item pool.
+    You will start with a key for one of the levels in world 1, chosen at random"""
+    display_name = 'Lock Levels'
 
 class LockBonusDoors(DefaultOnToggle): #instead of setting the default of the Toggle option to "true", you must use this alt object to set a toggle option as true by default (ugh)
     """Locks all doors to minigames, arenas, museums and warp star stations in the overworld until a Key Item is collected. Adds bonus door keys to the item pool.
@@ -90,7 +105,10 @@ class KirbyNIDLOptions(PerGameCommonOptions):
     warp_station_skips: WarpStationSkips
     ability_shuffle: EnemyAbilityShuffle
     ability_plando: AbilityPlando
+    level_shuffle: LevelShuffle
+    level_plando: LevelPlando
     advanced_logic: AdvancedLogic
+    lock_levels: LockLevels
     lock_bonus_doors: LockBonusDoors
     lock_copy_abilities: LockCopyAbilities
     #randomize_pickups: RandomizePickups

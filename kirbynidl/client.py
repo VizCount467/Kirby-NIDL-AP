@@ -16,7 +16,7 @@ from .items import ITEM_NAME_TO_ID, SIDE_DOORS_PER_WORLD, SIDE_DOOR_MAP
 import copy, logging, time
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.CRITICAL) #Set to CRITICAL for release
+logger.setLevel(logging.INFO) #Set to CRITICAL for release
 client_logger = logging.getLogger('Client') #This logger prints to the AP client window.
 
 ###DATA
@@ -101,6 +101,7 @@ KIRBY_HP_IW = 0x2808
 #CUSTOM IWRAM (the "control panel")
 DOOR_LOCK_ADR = 0x78A0
 ITEM_AWARD_ADR = 0x78A8
+LEVEL_SHUFFLE_CONTROL = 0x078AA
 DOOR_LOCK_BITARR = 0x78B0 #+2,4,6 for each world's doors, until W7 at BC
 ABILITY_LOCK_BITARR = 0x78C0
 
@@ -206,7 +207,7 @@ def cmd_show_abilitity_enemies(self, ability: str = ''): #How does a command wit
             if received_item.item == ability_id:
                 ability_unlocked = True
                 break
-        if not ability_unlocked:
+        if not ability_unlocked and clean_ability != 'None':
             client_logger.info(f'Ability {clean_ability} is not yet unlocked!')
         else:
             client_logger.info(f'Listing all enemies that yield the {clean_ability} ability:')
@@ -445,6 +446,12 @@ class KirbyNIDLClient(BizHawkClient):
                 #Calculate the required pieces for each boss
                 self.req_pieces_per_boss = int(req_pieces/7)
                 self.req_pieces = req_pieces
+
+            #If level shuffle is on, flip on the byte in the control panel
+            if ctx.slot_data.get('level_shuffle') == True:
+                await bizhawk.write(ctx.bizhawk_ctx, 
+                    [(LEVEL_SHUFFLE_CONTROL,[0x1],'IWRAM')]
+                )
 
             #If death link Option is true, enable death link
             if ctx.slot_data.get('death_link') == True:

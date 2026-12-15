@@ -9,6 +9,8 @@ from settings import get_settings
 from .client import ABILITY_LIST_INDEXED
 import settings
 
+LEVEL_MAP_TABLE_START = 0x087E8800 #start of the level map table in ROM, with offset
+
 class KirbyNIDLPatch(APProcedurePatch, APTokenMixin):
     game = "Kirby Nightmare in Dream Land"
     hash = "35ae64b0f27e60107c14ab956f6cdf70"
@@ -51,6 +53,24 @@ def write_tokens(world, patch):
             patch.write_token(
                 APTokenTypes.WRITE, enemy_ability_address, ability_id.to_bytes(1,'little')
             )
+
+    ###LEVEL SHUFFLE
+    if world.options.level_shuffle:
+        level_map_adr = LEVEL_MAP_TABLE_START & 0x8000000 - 1 #set the destination address
+        #Loop through every entry in the level map and write an entry in the table
+        for (source_level, dest_level) in world.level_map.items(): #level_map['1-1'] = '6-7'. Assuming Dict keys are in correct order (technically doesn't matter?)
+            (source_w, source_l) = source_level.split('-') #7-6 -> '7','6'
+            (dest_w, dest_l) = dest_level.split('-')
+            source_entry = (int(source_w)-1 << 8) + int(source_l) - 1 #'7','6' -> 0x0605
+            dest_entry = (int(dest_w)-1 << 8) + int(dest_l) - 1
+            patch.write_token(
+                APTokenTypes.WRITE, level_map_adr, source_entry.to_bytes(2,'little')
+            ) #0x0605-> write bytes '0x05, 0x06'
+            patch.write_token(
+                    APTokenTypes.WRITE, level_map_adr+2, dest_entry.to_bytes(2,'little')
+                )
+            level_map_adr += 4
+
 
     #This line writes all the non-base patch tokens to "token_data.bin". 
     #Then, the patch instruction list in the procedure patch writes the tokens from the .bin file to the patched rom at the time of its creation

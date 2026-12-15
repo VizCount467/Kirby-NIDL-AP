@@ -30,7 +30,7 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Unlock Copy Abilities 
     - Unlock Minigames (Bomb Rally, Air Grind, Quick Draw) and other bonus doors (Arena, Museum, Warp Station) for each world
         - NOTE: Doors that are NOT locked behind big switches in the vanilla game, ie the World 1 Museum, start as locked. All possible doors are shuffled in!
-    - Vitality (Max HP Upgrades) - currently fixed at 3 upgrades with 3 Max HP to start, configurable in the options
+    - Vitality (Max HP Upgrades) - Default 3 upgrades with 3 Max HP to start, configurable in the options
         - Vitality pieces also affect the amount of HP you get from consumables. 
 
 - Options
@@ -90,6 +90,8 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Prep Docs for Release
 - 12/9/26
     - Add hook for level entrance redirection in ASM for level shuffle
+- 12/14/26
+    - Add generation logic for level shuffle and level lock options
 
 ## Credits and Shout-Outs
 
