@@ -293,6 +293,9 @@ class KirbyNIDLClient(BizHawkClient):
         self.HEAL_TIME_DELAY = 1 #time to wait in seconds between healing kirby HP segments (otherwise, client will heal kirby before previous HP gain registered)
         self.current_world = -1 #indexed to 0, Vegetable Valley = 0
         self.current_level = -1 #also indexed to 0
+        self.current_return_world = -1 #parallel variable for level shuffle, spoofed in the game so that you return to the door you entered from
+        self.current_return_level = -1
+        self.current_ow_world = -1 #world number when we're on the OW for poptracker purposes
         self.current_pickup_bitarr = 0
         self.current_pickup_flag_adr = 0
         self.sent_boss_check = False
@@ -310,6 +313,7 @@ class KirbyNIDLClient(BizHawkClient):
         self.detected_death = False
         self.current_ability_id = 0
         self.current_mike_counter = 0
+        self.level_shuffle_map_inverted = dict()
     
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         try:
@@ -457,6 +461,17 @@ class KirbyNIDLClient(BizHawkClient):
                 await bizhawk.write(ctx.bizhawk_ctx, 
                     [(LEVEL_SHUFFLE_CONTROL,[0x1],'IWRAM')]
                 )
+                #Additionally, create an "inverse" level shuffle map
+                if ctx.slot_data.get('level_shuffle'):
+                    for (source,dest) in ctx.slot_data.get('level_shuffle_map'):
+                        self.level_shuffle_map_inverted[dest] = source
+
+
+            #Add level doors to the locked door list, if the option is on
+            if ctx.slot_data.get("lock_levels") == True:
+                for i in range(7):
+                    for j in range(LEVELS_PER_WORLD_INDEX[i]):
+                        self.locked_door_names.add(f'{WORLD_NAMES_INDEXED[i]} Level {j+1}')
 
             #If death link Option is true, enable death link
             if ctx.slot_data.get('death_link') == True:
@@ -517,13 +532,6 @@ class KirbyNIDLClient(BizHawkClient):
                      (KIRBY_MAX_HP_ADR,[hp_val],'EWRAM')
                      ]
                 )
-
-                #Add level doors to the locked door list, if the option is on
-                if ctx.slot_data.get("lock_levels") == True:
-                    for i in range(7):
-                        for j in range(LEVELS_PER_WORLD_INDEX[i]):
-                            self.locked_door_names.append(f'{WORLD_NAMES_INDEXED[i]} Level {j}')
-
 
                 self.initial_flags_written = True
                 self.level_status_updated = True
@@ -678,8 +686,13 @@ class KirbyNIDLClient(BizHawkClient):
 
                 #reset the current world and level if we're in the OW
                 if screen_mod == 0x5:
+                    ow_modb, = await bizhawk.read(ctx.bizhawk_ctx, [
+                        (OW_MOD_ADR, 1, "IWRAM")       
+                    ])
+                    ow_mod = int.from_bytes(ow_modb)
                     self.current_world = -1
                     self.current_level = -1
+                    self.current_ow_world = ow_mod
                     self.current_pickup_flag_adr = 0
 
                 #Look at the number of star rod pieces and unlock the corresponding boss doors
@@ -930,11 +943,49 @@ class KirbyNIDLClient(BizHawkClient):
                 world_num = int.from_bytes(world_numb,'little')
                 level_num = int.from_bytes(level_numb,'little')
                 bgm_id = int.from_bytes(bgm_idb)
-                if level_num <= 5 and (self.current_world != world_num or self.current_level != level_num):
-                    self.current_world = world_num; self.current_level = level_num
+
+                if self.current_world == -1 and level_num <= 5: #Freshly entered a legit level (not a boss) from the overworld door
+                    #Set the new current world and level
+                    self.current_world = world_num
+                    self.current_level = level_num
+
+                    #If level shuffle on, set the actual W,L and return W,L. Needed so Kirby doesn't leave from a door he didn't enter
+                    if ctx.slot_data.get('level_shuffle') == True: 
+                        dest_str = f"{world_num+1}-{level_num+1}"
+                        source_str = self.level_shuffle_map_inverted[dest_str]
+                        (source_world, source_level) = source_str.split('-')
+                        self.current_return_world = int(source_world) - 1
+                        self.current_return_level = int(source_level) - 1
+                        #Then write the return W, L to IW
+                        logger.info(f'LEVEL SHUFFLE: writing INITIAL return level {self.current_return_world+1}-{self.current_return_level+1} from real level {self.current_world+1}-{self.current_level+1}')
+                        await bizhawk.write(ctx.bizhawk_ctx,[
+                            (OW_MOD_ADR, [self.current_return_world], "IWRAM"),
+                            (LEVEL_MOD_ADR, [self.current_return_level], "IWRAM")
+                        ])
+
+                    #Set the pickup flag adr to watch
                     self.current_pickup_flag_adr = PICKUP_FLAG_ADR + world_num*0x20 + level_num*4
                     self.current_pickup_bitarr = -1
                     logger.info(f'New level {world_num+1}-{level_num+1} detected, changing pickup array window')
+
+                #Otherwise, check the IW W and L snap back to their real values (which they do at every door transtion), write the return values again
+                #If level shuffle is on, this step never happens. current level, world, and pickup window should stay constant
+                elif level_num <= 5:
+                    if ctx.slot_data.get('level_shuffle') == True:
+                        if world_num == self.current_world and level_num == self.current_level:
+                            logger.info(f'LEVEL SHUFFLE: writing SNAPBACK return level {self.current_return_world+1}-{self.current_return_level+1} from real level {self.current_world+1}-{self.current_level+1}')
+                            await bizhawk.write(ctx.bizhawk_ctx,[
+                                (OW_MOD_ADR, [self.current_return_world], "IWRAM"),
+                                (LEVEL_MOD_ADR, [self.current_return_level], "IWRAM")
+                            ])
+
+
+                # if level_num <= 5 and (self.current_world != world_num or self.current_level != level_num):
+                #     self.current_world = world_num; self.current_level = level_num
+                #     self.current_ow_world = -1
+                #     self.current_pickup_flag_adr = PICKUP_FLAG_ADR + world_num*0x20 + level_num*4
+                #     self.current_pickup_bitarr = -1
+                #     logger.info(f'New level {world_num+1}-{level_num+1} detected, changing pickup array window')
 
 
                 pickup_bitarrb, = await bizhawk.read(ctx.bizhawk_ctx, [

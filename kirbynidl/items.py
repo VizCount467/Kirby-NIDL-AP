@@ -110,7 +110,7 @@ def create_classified_item(world: KirbyNIDLWorld, name: str) -> KirbyNIDLItem:
     elif name == 'Sleep':
         classification = ItemClassification.trap
     elif 'Key' in name:
-        if any(char.isdigit() for char in name): #Is a level key, obviously progression
+        if any(char.isdigit() for char in name): #Is a level key, ofc progression
             classification = ItemClassification.progression
         elif 'Arena' in name or 'Warp Station' in name or 'Museum' in name: #Only Arena keys are progression, Minigames are fluff, Museums and Warp Stations aren't all that useful but can be in rules still
             classification = ItemClassification.progression
@@ -144,6 +144,11 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
     for _ in range(vitality_count):
         itempool.append(world.create_item("Vitality"))
 
+    #If level lock is on, choose a random level from world 1 to give the key for
+    if world.options.lock_levels:
+        sphere0_level_id = world.random.choice((1,2,3,4)) + 310 #ie, 1-1 = 311
+
+
     #Handle everything else: abilities and door keys
     for k in ITEM_TABLE_READABLE.keys():
         if ITEM_TABLE_READABLE[k] > 50 and ITEM_TABLE_READABLE[k] < 75: #Item is an ability -- in the range of those item ID's
@@ -163,7 +168,11 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
 
         elif ITEM_TABLE_READABLE[k] > 300: #Item is a level key. Only exists if the option is enabled
             if world.options.lock_levels:
-                itempool.append(world.create_item(k))
+                if ITEM_TABLE_READABLE[k] == sphere0_level_id: #The chosen sphere 1 level is added to starting inventory and is NOT in the general pool
+                    world.push_precollected(world.create_item(k))
+                    #raise Exception(f'DEBUG: initial sphere 0 level key is {k}')
+                else:
+                    itempool.append(world.create_item(k))
         
 
     #Now find how much filler to place

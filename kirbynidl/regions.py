@@ -399,13 +399,13 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
     req_pieces_per_boss = int(req_pieces/7)
 
     ###If level shuffle is on, create a random world.level_shuffle_map
+    world.level_shuffle_map = dict()
     if world.options.level_shuffle:
-        world.level_shuffle_map = dict()
         #Make a list of strings for every level
         Level_map_strings = []
         for w in range(7):
             for l in range(LEVELS_PER_WORLD_INDEX[w]):
-                Level_map_strings.append(f'{w}-{l}')
+                Level_map_strings.append(f'{w+1}-{l+1}')
         available_dests = copy.copy(Level_map_strings)
         available_sources = copy.copy(Level_map_strings)
         #Assign the pairing from the level plando, if any
@@ -467,7 +467,7 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
         w_region = world.get_region(WORLD_NAMES_INDEXED[w])
         for l in range(LEVELS_PER_WORLD_INDEX[w]):
             if world.options.level_shuffle:
-                source_str = f"{w}-{l}"
+                source_str = f"{w+1}-{l+1}"
                 (dest_w, dest_l) = world.level_shuffle_map[source_str].split('-')
                 dest_w = int(dest_w) - 1
                 dest_l = int(dest_l) - 1
@@ -478,7 +478,7 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
             l_region = world.get_region(dest_name)
             if world.options.lock_levels:
                 w_region.connect(l_region, f'{source_name} Door',
-                                 lambda state, ln = source_name: state.has(f'{ln} Key', world.player, ln))
+                                 lambda state, ln = source_name: state.has(f'{ln} Key', world.player))
             else:
                 w_region.connect(l_region, f'{source_name} Door')
 

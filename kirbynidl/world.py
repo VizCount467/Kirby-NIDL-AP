@@ -87,6 +87,9 @@ class KirbyNIDLWorld(World):
         )
         #So is the enemy ability map, even if it's unchanged
         slot_dict['enemy_ability_map'] = self.enemy_ability_map
+        #The level shuffle map only exists if level shuffle is on
+        if self.level_shuffle_map:
+            slot_dict['level_shuffle_map'] = self.level_shuffle_map
         return slot_dict
 
     #Is this function being called?

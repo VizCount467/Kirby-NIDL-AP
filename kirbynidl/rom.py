@@ -58,7 +58,7 @@ def write_tokens(world, patch):
     if world.options.level_shuffle:
         level_map_adr = LEVEL_MAP_TABLE_START & 0x8000000 - 1 #set the destination address
         #Loop through every entry in the level map and write an entry in the table
-        for (source_level, dest_level) in world.level_map.items(): #level_map['1-1'] = '6-7'. Assuming Dict keys are in correct order (technically doesn't matter?)
+        for (source_level, dest_level) in world.level_shuffle_map.items(): #level_map['1-1'] = '6-7'. Assuming Dict keys are in correct order (technically doesn't matter?)
             (source_w, source_l) = source_level.split('-') #7-6 -> '7','6'
             (dest_w, dest_l) = dest_level.split('-')
             source_entry = (int(source_w)-1 << 8) + int(source_l) - 1 #'7','6' -> 0x0605

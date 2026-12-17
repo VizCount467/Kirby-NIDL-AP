@@ -97,6 +97,9 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Add client handling for level lock
     - Add level shuffle table to spoiler log write
     - Add Throw to Advanced Logic for 6-1 Big Switch
+- 12/16/26
+    - Debug logic/gen/in-game level shuffle and level lock
+    - Add "return level" procedure for level shuffle in client
 
 ## Credits and Shout-Outs
 
