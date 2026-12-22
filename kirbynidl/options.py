@@ -96,6 +96,10 @@ class MaxVitality(Range):
     range_end = 6
     default = 6
 
+class KrackoException(Toggle):
+    """If True, Hi-Jump is logically required to defeat Kracko in World 4"""
+    display_nam = 'Kracko Requires Hi-Jump'
+
 @dataclass
 class KirbyNIDLOptions(PerGameCommonOptions):
     death_link: DeathLink
@@ -114,3 +118,4 @@ class KirbyNIDLOptions(PerGameCommonOptions):
     #randomize_pickups: RandomizePickups
     starting_vitality: StartingVitality
     max_vitality: MaxVitality
+    kracko_requires_hijump: KrackoException

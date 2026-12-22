@@ -52,56 +52,56 @@ class TestPiecesRemainder(KNIDLTestBase):
             self.collect(self.get_item_by_name('Star Rod Piece')) #10/10
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
-class TestPiecesMax56(KNIDLTestBase):
+class TestPiecesMax55(KNIDLTestBase):
     options = {
-        'pieces_in_pool': 56,
-        'req_pieces_num' : 56,
+        'pieces_in_pool': 55,
+        'req_pieces_num' : 55,
         'req_pieces_prc' : 0,
     }
-    def test_56_req_pieces(self) -> None:
-        with self.subTest('Basic Progression Test, but with max piece count (56)'):
+    def test_55_req_pieces(self) -> None:
+        with self.subTest('Basic Progression Test, but with max piece count (55)'):
             loc = self.world.get_location('Vegetable Valley 1 - Level Clear')
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('Ice Cream Island 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) 
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('Butter Building 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece'))
             self.assertTrue(loc.can_reach(self.multiworld.state)) 
 
             loc = self.world.get_location('Grape Garden 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece'))
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('Yogurt Yard 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) 
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('Orange Ocean 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) 
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('Rainbow Resort 1 - Level Clear')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7):
                 self.collect(self.get_item_by_name('Star Rod Piece')) 
             self.assertTrue(loc.can_reach(self.multiworld.state))
 
             loc = self.world.get_location('The Fountain of Dreams - Nightmare')
             self.assertFalse(loc.can_reach(self.multiworld.state))
-            for _ in range(8):
+            for _ in range(7+6):
                 self.collect(self.get_item_by_name('Star Rod Piece')) 
             self.assertTrue(loc.can_reach(self.multiworld.state))
 

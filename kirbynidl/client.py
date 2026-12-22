@@ -193,33 +193,55 @@ def cmd_show_OWdoors(self):
         if i < 6 and do_print_gap:
             client_logger.info(' ')
 
-def cmd_show_abilitity_enemies(self, ability: str = ''): #How does a command with an argument work??
+def cmd_show_abilitities_levels(self, in_str: str = ''): #How does a command with an argument work??
     "List all enemies that yield a certain ability, IF that ability is unlocked"
     #Define dupe enemies that shouldn't be shown
     Dupe_enemies = ('Poppy Bros. Jr. Roller (Apple)', 'Poppy Bros. Jr. Roller (Tomato)', 'Kracko Starman')
-    clean_ability = ability.capitalize()
+    clean_inp = in_str.capitalize()
     ctx = self.ctx
+    client = self.ctx.client_handler
+    inp_is_level = any(char.isdigit() for char in clean_inp)
     #Is the ability valid
-    if not clean_ability:
-        client_logger.info(f'USAGE: find Sword, find Hammer, et.')
-    elif not clean_ability in ABILITY_LIST_INDEXED:
-        client_logger.info(f'Ability {clean_ability} is not a valid KNiDL ability name!')
-    else:
-        #Find if unlocked
-        ability_id = ITEM_NAME_TO_ID[clean_ability]
-        ability_unlocked = False
-        for received_item in ctx.items_received:
-            if received_item.item == ability_id:
-                ability_unlocked = True
-                break
-        if not ability_unlocked and clean_ability != 'None':
-            client_logger.info(f'Ability {clean_ability} is not yet unlocked!')
+    if not inp_is_level:
+        if not clean_inp in ABILITY_LIST_INDEXED:
+            client_logger.info(f'Ability "{clean_inp}" is not a valid KNiDL ability name!')
         else:
-            client_logger.info(f'Listing all enemies that yield the {clean_ability} ability:')
-            for enemy in ctx.slot_data.get("enemy_ability_map").keys():
-                if ctx.slot_data.get("enemy_ability_map")[enemy][0] == clean_ability and not enemy in Dupe_enemies:
-                    client_logger.info(enemy)
+            #Find if unlocked
+            ability_id = ITEM_NAME_TO_ID[clean_inp]
+            ability_unlocked = False
+            for received_item in ctx.items_received:
+                if received_item.item == ability_id:
+                    ability_unlocked = True
+                    break
+            if not ability_unlocked and clean_inp != 'None':
+                client_logger.info(f'{clean_inp} is not yet unlocked!')
+            else:
+                client_logger.info(f'Listing all enemies that yield the {clean_inp} ability:')
+                for enemy in ctx.slot_data.get("enemy_ability_map").keys():
+                    if ctx.slot_data.get("enemy_ability_map")[enemy][0] == clean_inp and not enemy in Dupe_enemies:
+                        client_logger.info(enemy)
+    else:
+        if not clean_inp in client.level_shuffle_map_inverted:
+            client_logger.info(f'Level "{clean_inp}" is not a valid KNiDL level code')
+        source_str = client.level_shuffle_map_inverted[clean_inp]
+        source_world = source_str.split('-')[0]
+        source_level= source_str.split('-')[1]
 
+        #Calc whether we can access this world or not
+        if ctx.slot_data.get('req_pieces_prc') == 0:
+            req_pieces = ctx.slot_data.get('req_pieces_num')
+        else:
+            req_pieces = int(ctx.slot_data.get('req_pieces_prc')/100 * ctx.slot_data.get('pieces_in_pool'))
+        #Calculate the required pieces for each boss
+        req_pieces_per_boss = int(req_pieces/7)
+        pool_pieces = ctx.slot_data.get('pieces_in_pool')
+        star_rod_pieces_received = sum(1 for i in ctx.items_received if ITEM_ID_TO_NAME[i.item] == 'Star Rod Piece')
+        highest_clearable_world = star_rod_pieces_received//req_pieces_per_boss #2 -> W3 unlocked
+
+        if highest_clearable_world+1 <= source_world:
+            client_logger.info(f'Level {clean_inp} is located at {WORLD_NAMES_INDEXED[source_world-1]} {source_level}')
+        else:
+            client_logger.info(f'Level {clean_inp} is not yet unlocked in the Overworld.')
 
 
 #List of custom commands allowed by the client
@@ -229,12 +251,12 @@ knidl_client_commands = {
     'abilities': cmd_show_abilities,
     'hp': cmd_show_hp,
     'doors': cmd_show_OWdoors,
-    'find' : cmd_show_abilitity_enemies
+    'find' : cmd_show_abilitities_levels
     # "kill": cmd_receive_death, #Testing ONLY
 }
 
 #From the list of all currently checked location ids (+ the location just collected), derive the array of bytes that should be written to the level clear flags
-def get_door_color_bytes(missing_location_ids, last_loc_id=None, last_loc_ids = None):
+def get_door_color_bytes(missing_location_ids, last_loc_id=None, last_loc_ids = None, level_shuffle_map_inverted = None):
     #derive initial array of all "02" for "complete"
     color_array = []
     for w in range(7):
@@ -257,6 +279,10 @@ def get_door_color_bytes(missing_location_ids, last_loc_id=None, last_loc_ids = 
         m_readable = m - KNIDL_BASE_ID
         world = m_readable // 100
         level = (m_readable // 10) % 10 #int divide by ten to "shift right 1", mod 10 to extract last digit
+        if level_shuffle_map_inverted and world <= 7 and level <= 6: #If level shuffle is on, translate the dest world level (location id) to the source door
+            source_str = level_shuffle_map_inverted[f"{world}-{level}"]
+            world = int(source_str.split('-')[0])
+            level = int(source_str.split('-')[1])
         if world <= 7 and level <= 6:
             color_array[world-1][level-1] = 1
     return color_array
@@ -365,7 +391,7 @@ class KirbyNIDLClient(BizHawkClient):
     ### Self Helper Functions
     def get_color_flag_writes(self, ctx: "BizHawkClientContext", last_loc_id=None, last_loc_ids=None):
         color_flag_writes = []
-        color_array = get_door_color_bytes(ctx.missing_locations, last_loc_id, last_loc_ids)
+        color_array = get_door_color_bytes(ctx.missing_locations, last_loc_id, last_loc_ids, self.level_shuffle_map_inverted)
         for i in range(7): 
             level_count = LEVELS_PER_WORLD_INDEX[i]
             if self.worlds_unlocked[i]: #only do writes for unlocked worlds
@@ -463,7 +489,7 @@ class KirbyNIDLClient(BizHawkClient):
                 )
                 #Additionally, create an "inverse" level shuffle map
                 if ctx.slot_data.get('level_shuffle'):
-                    for (source,dest) in ctx.slot_data.get('level_shuffle_map'):
+                    for (source,dest) in ctx.slot_data.get('level_shuffle_map').items():
                         self.level_shuffle_map_inverted[dest] = source
 
 
@@ -488,6 +514,18 @@ class KirbyNIDLClient(BizHawkClient):
             # and also 12 (Museum) and 13 (Arena) because kirby can gain abilities in these scenes
             if not screen_mod in (0x5,0x7,0x8,0x9,0xA,0XB,0x12,0x13):
                 return
+
+            #Reset the current world and level if we're in the OW
+            if screen_mod == 0x5 and not self.current_world == -1:
+                ow_modb, = await bizhawk.read(ctx.bizhawk_ctx, [
+                    (OW_MOD_ADR, 1, "IWRAM")       
+                ])
+                ow_mod = int.from_bytes(ow_modb)
+                self.current_world = -1
+                self.current_level = -1
+                self.current_ow_world = ow_mod
+                self.current_pickup_flag_adr = 0
+                logger.info('Returned to overworld. Resetting current world/level')
             
             # During the Level Intro Cutscene or any normal level, force all level clear flags to 02 to open the entire OW
             # And also the levels cleared variable to 06 (all) to make door sprites show up
@@ -574,8 +612,8 @@ class KirbyNIDLClient(BizHawkClient):
                     assert door_bitarr <= 0xFFFF
                     door_bitarr_list = [door_bitarr & 0xFF, door_bitarr >> 8] #split the bit array number into a list of two byte numbers, the bigger one second (little-endian)
                     locked_door_writes.append((DOOR_LOCK_BITARR+2*i, door_bitarr_list, 'IWRAM')) #Write the bit array number to the control panel with correct offset (2 bytes per world)
-                logger.info(f'locked door names before write: {self.locked_door_names}')
-                logger.info(locked_door_writes)
+                logger.debug(f'locked door names before write: {self.locked_door_names}')
+                logger.debug(locked_door_writes)
 
                 await bizhawk.write(
                     ctx.bizhawk_ctx, world_state_writes + locked_door_writes
@@ -684,17 +722,6 @@ class KirbyNIDLClient(BizHawkClient):
                                 logger.info(f'Removing {prev_dn} from locked door names')
                                 self.locked_door_names.remove(prev_dn)
 
-                #reset the current world and level if we're in the OW
-                if screen_mod == 0x5:
-                    ow_modb, = await bizhawk.read(ctx.bizhawk_ctx, [
-                        (OW_MOD_ADR, 1, "IWRAM")       
-                    ])
-                    ow_mod = int.from_bytes(ow_modb)
-                    self.current_world = -1
-                    self.current_level = -1
-                    self.current_ow_world = ow_mod
-                    self.current_pickup_flag_adr = 0
-
                 #Look at the number of star rod pieces and unlock the corresponding boss doors
                 star_rod_pieces_received = sum(1 for i in ctx.items_received if ITEM_ID_TO_NAME[i.item] == 'Star Rod Piece')
                 boss_door_count = min(
@@ -721,8 +748,8 @@ class KirbyNIDLClient(BizHawkClient):
                     assert door_bitarr <= 0xFFFF
                     door_bitarr_list = [door_bitarr & 0xFF, door_bitarr >> 8] #split the bit array number into a list of two byte numbers, the bigger one second (little-endian)
                     locked_door_writes.append((DOOR_LOCK_BITARR+2*i, door_bitarr_list, 'IWRAM')) #Write the bit array number to the control panel with correct offset (2 bytes per world)
-                logger.info(f'locked door names before write: {self.locked_door_names}')
-                logger.info(locked_door_writes)
+                logger.debug(f'locked door names before write: {self.locked_door_names}')
+                logger.debug(locked_door_writes)
 
                 #Similarly, based on the abilities in the locked abilities list, calculate what to write to the "mouthguard" bit array
                 #This is simpler since the entire thing fits in <=4 bytes
@@ -876,6 +903,10 @@ class KirbyNIDLClient(BizHawkClient):
                 ])
                 world_num = int.from_bytes(world_numb) + 1 #+1 because World / Level 1 is readable ID 11X
                 level_num = int.from_bytes(level_numb) + 1
+                if ctx.slot_data.get('level_shuffle'): #if level shuffle is on, find the real level that we're in.
+                    dest_str = ctx.slot_data.get('level_shuffle_map')[f"{world_num}-{level_num}"]
+                    world_num = int(dest_str.split('-')[0])
+                    level_num = int(dest_str.split('-')[1])
                 logger.info(f'Detected World {world_num}, Level {level_num}')
                 level_clear_loc_id = KNIDL_BASE_ID + world_num*100 + level_num*10
                 #For now, use the fact that level clear location ID's follow the pattern of WL0 + BASE
@@ -944,7 +975,8 @@ class KirbyNIDLClient(BizHawkClient):
                 level_num = int.from_bytes(level_numb,'little')
                 bgm_id = int.from_bytes(bgm_idb)
 
-                if self.current_world == -1 and level_num <= 5: #Freshly entered a legit level (not a boss) from the overworld door
+                if self.current_world == -1 and level_num <= 5 and world_num <= 6 \
+                and not (world_num == 0 and level_num == 4) and not (world_num == 1 and level_num == 5): #Freshly entered a legit level (not a boss) from the overworld door
                     #Set the new current world and level
                     self.current_world = world_num
                     self.current_level = level_num
@@ -970,14 +1002,21 @@ class KirbyNIDLClient(BizHawkClient):
 
                 #Otherwise, check the IW W and L snap back to their real values (which they do at every door transtion), write the return values again
                 #If level shuffle is on, this step never happens. current level, world, and pickup window should stay constant
-                elif level_num <= 5:
+                elif level_num <= 5 and world_num <= 6 \
+                and not (world_num == 0 and level_num == 4) and not (world_num == 1 and level_num == 5):
                     if ctx.slot_data.get('level_shuffle') == True:
-                        if world_num == self.current_world and level_num == self.current_level:
+                        if world_num == self.current_world and level_num == self.current_level and not (self.current_world == self.current_return_world and self.current_level == self.current_return_level):
                             logger.info(f'LEVEL SHUFFLE: writing SNAPBACK return level {self.current_return_world+1}-{self.current_return_level+1} from real level {self.current_world+1}-{self.current_level+1}')
                             await bizhawk.write(ctx.bizhawk_ctx,[
                                 (OW_MOD_ADR, [self.current_return_world], "IWRAM"),
                                 (LEVEL_MOD_ADR, [self.current_return_level], "IWRAM")
                             ])
+                        else: #World and Level num in ROM are the "fake" return values that we wrote. Correct them to the actual world/level to get the location ID right
+                            dest_str= ctx.slot_data.get('level_shuffle_map')[f"{world_num+1}-{level_num+1}"]
+                            logger.debug(f"LEVEL SHUFFLE: correcting level and world id for location id from {world_num+1}-{level_num+1} to {dest_str}")
+                            world_num = int(dest_str.split('-')[0]) - 1
+                            level_num = int(dest_str.split('-')[1]) - 1
+                            
 
 
                 # if level_num <= 5 and (self.current_world != world_num or self.current_level != level_num):

@@ -100,6 +100,12 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 - 12/16/26
     - Debug logic/gen/in-game level shuffle and level lock
     - Add "return level" procedure for level shuffle in client
+- 12/21/26
+    - Add tests for level lock and level shuffle
+    - Debug/QA Level Shuffle in-game
+    - Add "Kracko Requires Hi-Jump" option
+    - Update 6-1 Metal Blocks and 2-4 Laser Room #2 Advanced Logic
+    - Upgrade /find command to find levels when level shuffle is on
 
 ## Credits and Shout-Outs
 

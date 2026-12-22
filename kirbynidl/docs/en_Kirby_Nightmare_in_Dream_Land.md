@@ -108,6 +108,9 @@ Starting a new file with collected items will cause all collected items to be aw
 - `Maximum Vitality`:
     Number of health segments Kirby can possibly obtain. Can be any number of 1-6. A number of vitality items equal to this minus the starting vitality will be added to the item pool. 
 
+- `Kracko Requires Hi-Jump`
+    If True, access to the Hi-Jump ability is logically required to beat Kracko
+
 ## Client Commands
 
 - `/starrod`:
@@ -123,4 +126,6 @@ Starting a new file with collected items will cause all collected items to be aw
     Lists all currently unlocked bonus doors in the overworld (Museums, Arenas, Minigames). Useful if you want to know if a door is accessible without having to travel there.  
 
 - `/find {ability}`
-    Lists all enemies that yield the specified Copy Ability, ie "/find Hammer", if that ability has been unlocked. Works with or without ability shuffle on. 
+    Lists all enemies that yield the specified Copy Ability, ie "/find Hammer", if that ability has been unlocked. Works with or without ability shuffle on.
+    Also shows the door that leads to a specified level, ie "/find 1-1" if level shuffle is on, but only if that door can be reached with the current Star Rod pieces
+

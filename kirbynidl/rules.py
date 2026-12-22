@@ -227,24 +227,6 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
              return state.has('UFO',world.player)
         #Otherwise, true if you can reach any enemy, represented by a region, that has the ability
         return any([state.can_reach_region(e, world.player) for e in world.ability_enemy_map[ability]])
-        
-        # if ABILITY_AVAILABILITY_TABLE[ability] == 1 or ability in ABILITIES_IN_ALL_WORLDS:
-        #         #W1 abilities are always available if unlocked. For abilities in all worlds, we can also short-circuit the logic
-        #         return True
-        # else:
-        #         #Check if player has access to any world with ability
-        #         can_access_world = False
-        #         for i in range(7):
-        #             if state.can_reach_region(WORLD_NAMES_INDEXED[i],world.player) and ability in ABILITIES_IN_WORLD[i]:
-        #                 can_access_world = True
-        #                 break
-        #         if can_access_world:
-        #                 return True
-        #         #Check the niche cases of W5 Tornado and W6 Wheel via Museum. W2 Freeze via Arena would also be here, but that's a W1 ability
-        #         if ability == 'Tornado' and state.has('Yogurt Yard Museum Key') and state.can_reach_region('Yogurt Yard'):
-        #                 return True
-        #         if ability == 'Wheel' and state.has('Orange Ocean Museum Key') and state.can_reach_region('Orange Ocean'):
-        #                 return True
 
     def can_use_any_ability(state,world,ability_list):
         return any([can_use_ability(state,world,ability) for ability in ability_list])
@@ -336,6 +318,7 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
                         'Beam','Spark','Fire','Burning','Sword','Freeze','Needle','Laser','Hi-Jump','Parasol','Hammer','Ice','Throw'
                 ))
                 or can_use_ability(state,world,'Cutter')
+                or state.can_reach_location("Ice Cream Island 4 - Pep Drink (Laser Room 1)", world.player) #If you can rech #1, you can reach this one with inhale
         )
         set_rule(world.get_location("Ice Cream Island 4 - Pep Drink (Laser Room 3)"),
                 lambda state, : can_use_any_ability(state, world,  (
@@ -417,10 +400,11 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
             lambda state, : can_use_ability(state, world,  'Hammer'))
 
     ###WORLD 6
-    set_rule(world.get_location("Orange Ocean 1 - 1up (Metal Blocks)"),
-            lambda state, : can_destroy_metal_side(state,world)
-            or can_use_ability(state,world,'Throw')
-            )
+    if not world.options.advanced_logic: #Advanced technique: double-inhale Glunk + Glunk water shot to get a double star
+        set_rule(world.get_location("Orange Ocean 1 - 1up (Metal Blocks)"),
+                lambda state, : can_destroy_metal_side(state,world)
+                or can_use_ability(state,world,'Throw')
+                )
 
     ##6-3 Big Switch Area
     if not world.options.advanced_logic: #Double Star to break the metal blocks on Advanced Logic makes these all free without abilities
@@ -692,6 +676,15 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
     set_rule(world.get_location("The Fountain of Dreams - Nightmare"),
               lambda state, rp=req_pieces: state.has("Star Rod Piece", world.player, rp)
               )
+
+    ##Kracko logic
+    if world.options.kracko_requires_hijump:
+          set_rule(world.get_location("Grape Garden - Boss (Kracko)"),
+                   lambda state, : can_use_ability(state,world,'Hi-Jump')
+                   )
+          w4_next = world.get_entrance("Grape Garden Next Door")
+          set_rule(w4_next, lambda state, rp=req_pieces_per_boss*4, : can_use_ability(state,world,'Hi-Jump') and state.has("Star Rod Piece", world.player, rp))
+
 
 # Finally, we need to set a completion condition for our world, defining what the player needs to win the game.
 # This would be the minimum requirements to beat the final boss, but it's a little cleaner to use a "victory event"
