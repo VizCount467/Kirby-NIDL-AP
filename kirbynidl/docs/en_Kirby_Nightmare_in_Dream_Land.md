@@ -81,6 +81,10 @@ Starting a new file with collected items will cause all collected items to be aw
     - Breaking metal blocks with inconvenient placement using unideal abilities (ie, 6-6 Big Switch with Wheel)
     - Using various abilities to break blocks through walls or from below in ways would seem impossible (ie, 2-4 laser room with cutter)
 
+- `Lock Levels`
+    Locks the individual levels in each world behind Key items that must be collected. Adds Keys for every normal level in the game to the item pool.
+    - You will start with at least 1 Key for a level in World 1, and more than 1 if the required Star Rod Pieces is increased -- up to all 4 World 1 keys at > 49 required pieces.
+
 - `Ability Shuffle`
     Randomizes the copy ability given by every enemy, midboss, and inhalable boss projectile in the game, with some restrictions. Great for Replayability!
     - Each copy ability will be obtainable from at least one source that is always accessible (ie, not from a World Boss that can't be refought)
@@ -94,6 +98,15 @@ Starting a new file with collected items will cause all collected items to be aw
     For a full list of all enemy name options, check the spoiler log of a game generated with Ability Shuffle on. 
     - Some very restrictive configurations may throw logic errors
     - The Light ability and its associated enemy cannot be Plando'd
+
+- `Level Shuffle`
+    Shuffles the position of every normal level in the game. Any numbered door could lead to any level in any world! More replayability! 
+
+- `Level Plando`
+    Specify how any specific level in the game is shuffled with Level Shuffle, ie 1-1: 7-6 to make the Vegetable Valley 1 door lead to Rainbow Resort 6. Any level not specified
+    as a source or destination will be randomized as normal. And naturally, specifying the same level twice as a destination will raise a configuration error.
+    - Requires Level Shuffle to be enabled to take effect
+    - Some extremely specific and restrictive combinations may cause logic errors (as in, not enough checks in early Worlds)
 
 - `Lock Bonus Doors`:
     Locks all doors to minigames and other side areas (Arenas, Museums, Warp Star Stations) until the correponding key is obtained. Adds Bonus door keys to the item pool.

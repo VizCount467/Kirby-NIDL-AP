@@ -5,7 +5,8 @@ if TYPE_CHECKING:
 #See locations.py for explanation of this boilerplate
 
 from BaseClasses import Item, ItemClassification
-from .regions import WORLD_NAMES_INDEXED, LEVELS_PER_WORLD_INDEX
+from .regions import WORLD_NAMES_INDEXED, LEVELS_PER_WORLD_INDEX, SPHERE1_LOCS_PER_LEVEL
+import math
 
 # Every item must have a unique integer ID associated with it.
 # We will have a lookup from item name to ID here that, in world.py, we will import and bind to the world class.
@@ -144,9 +145,58 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
     for _ in range(vitality_count):
         itempool.append(world.create_item("Vitality"))
 
-    #If level lock is on, choose a random level from world 1 to give the key for
+    ###Do the Star Rod calculation from options
+    if world.options.req_pieces_prc == 0:
+        req_pieces = world.options.req_pieces_num
+    else:
+        req_pieces = int(world.options.req_pieces_prc/100 * world.options.pieces_in_pool)
+    if req_pieces > world.options.pieces_in_pool:
+        raise Exception('Error in Star Rod Piece Options: number of required pieces cannot be greater than amount in pool')
+    if req_pieces < 7:
+        raise Exception('Error in Received Star Rod Piece Options: number of required pieces is less than 7 (percent set too low)')
+    if world.options.lock_levels == True and (req_pieces > 55 or world.options.pieces_in_pool > 55):
+        raise Exception('Error in Lock Levels + Star Rod options: with Level Lock, pool pieces and required pieces cannot be greater than 27!')
+    #Calculate the required pieces for each boss
+    req_pieces_per_boss = int(req_pieces/7)
+
+    #If level lock is on, choose a random level from world 1 to give the key for.
+    #To ward off fill errors, if level lock is on, this cannot be a level with only 1 free location
+    # if world.options.lock_levels:
+    #     sphere1_loc_count_satisfied = False
+    #     while not sphere1_loc_count_satisfied:
+    #         sphere0_level_choice = world.random.choice((1,2,3,4))
+    #         if world.options.level_shuffle == True:
+    #             dest_str = world.level_shuffle_map[f"1-{sphere0_level_choice}"]
+    #             dest_w = int(dest_str.split('-')[0])
+    #             dest_l = int(dest_str.split('-')[1])
+    #         else:
+    #             dest_w = 1
+    #             dest_l = sphere0_level_choice
+    #         sphere1_loc_count = SPHERE1_LOCS_PER_LEVEL[dest_w-1][dest_l-1]
+    #         if sphere1_loc_count > 2:
+    #             sphere1_loc_count_satisfied = True
+    #     sphere0_level_id = sphere0_level_choice + 310 #ie, 1-1 = 311
+
     if world.options.lock_levels:
-        sphere0_level_id = world.random.choice((1,2,3,4)) + 310 #ie, 1-1 = 311
+        sphere1_loc_count_satisfied = False
+        while not sphere1_loc_count_satisfied:
+            starting_level_count = math.ceil(req_pieces_per_boss/2)
+            sphere0_level_choices = world.random.sample((1,2,3,4),starting_level_count)
+            sphere1_loc_count = 0
+            for choice in sphere0_level_choices:
+                if world.options.level_shuffle == True:
+                    dest_str = world.level_shuffle_map[f"1-{choice}"]
+                    dest_w = int(dest_str.split('-')[0])
+                    dest_l = int(dest_str.split('-')[1])
+                else:
+                    dest_w = 1
+                    dest_l = choice
+                sphere1_loc_count += SPHERE1_LOCS_PER_LEVEL[dest_w-1][dest_l-1]
+            #if not sphere0_level_choices in [[1],[3],[1,3]]: #avoid these restrictive combinations
+            if True: 
+                sphere1_loc_count_satisfied = True
+            
+        sphere0_level_ids = [choice + 310 for choice in sphere0_level_choices] #ie, 1-1 = 311
 
 
     #Handle everything else: abilities and door keys
@@ -168,7 +218,8 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
 
         elif ITEM_TABLE_READABLE[k] > 300: #Item is a level key. Only exists if the option is enabled
             if world.options.lock_levels:
-                if ITEM_TABLE_READABLE[k] == sphere0_level_id: #The chosen sphere 1 level is added to starting inventory and is NOT in the general pool
+                #if ITEM_TABLE_READABLE[k] == sphere0_level_id: #The chosen sphere 1 level is added to starting inventory and is NOT in the general pool
+                if ITEM_TABLE_READABLE[k] in sphere0_level_ids: #The chosen sphere 1 levels are added to starting inventory and is NOT in the general pool
                     world.push_precollected(world.create_item(k))
                     #raise Exception(f'DEBUG: initial sphere 0 level key is {k}')
                 else:

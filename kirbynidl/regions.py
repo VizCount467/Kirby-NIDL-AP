@@ -447,7 +447,8 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
                 world.level_shuffle_map[available_sources[i]] = available_dests[i]
             #Check star rod requirements
             sphere1_locs_w1 = 0
-            for i in range(4):
+            sphere1_locs_w2 = 0
+            for i in range(4): #W1
                 (dest_w, dest_l) = world.level_shuffle_map[f'1-{i+1}'].split('-')
                 dest_w = int(dest_w) - 1 
                 dest_l = int(dest_l) - 1
@@ -456,7 +457,16 @@ def connect_regions(world: KirbyNIDLWorld) -> None:
                 else:
                     level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l]
                 sphere1_locs_w1 += level_locs
-            if sphere1_locs_w1 >= req_pieces_per_boss:
+            for i in range(4): #W2
+                (dest_w, dest_l) = world.level_shuffle_map[f'2-{i+1}'].split('-')
+                dest_w = int(dest_w) - 1 
+                dest_l = int(dest_l) - 1
+                if world.options.lock_levels:
+                    level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l] - 1
+                else:
+                    level_locs = SPHERE1_LOCS_PER_LEVEL[dest_w][dest_l]
+                sphere1_locs_w2 += level_locs
+            if sphere1_locs_w1 >= req_pieces_per_boss and sphere1_locs_w2 >= req_pieces_per_boss:
                 level_shuffle_star_rod_satisfied = True
 
 

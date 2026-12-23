@@ -106,6 +106,10 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Add "Kracko Requires Hi-Jump" option
     - Update 6-1 Metal Blocks and 2-4 Laser Room #2 Advanced Logic
     - Upgrade /find command to find levels when level shuffle is on
+- 12/22/26
+    - Debug and QA level lock. 
+    - Add procedure for giving more than 1 sphere 0 key with level lock and high required piece count, to prevent fill errors
+    - Change name of first location in 4-5
 
 ## Credits and Shout-Outs
 

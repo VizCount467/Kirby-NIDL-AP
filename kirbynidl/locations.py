@@ -128,7 +128,7 @@ LOCATION_TABLE_READABLE = {
     "Grape Garden 4 - 1up (Wheel Race)" : 441,
 
     "Grape Garden 5 - Level Clear" : 450,
-    "Grape Garden 5 - Candy (First Room)" : 451,
+    "Grape Garden 5 - Candy (At Start)" : 451,
     "Grape Garden 5 - Tomato (Bomb Pillar)" : 452,
     "Grape Garden 5 - Pep Drink (Hidden Room)" : 453,
     "Grape Garden 5 - 1up (Hidden Room Underside)" : 457,

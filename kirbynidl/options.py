@@ -3,21 +3,21 @@ from schema import Schema, Optional
 from Options import Choice, Range, Toggle, DefaultOnToggle,  OptionSet, PerGameCommonOptions, DeathLink, OptionDict
 
 class NumberStarRod(Range): #Note: the maximum number of pieces allowable is 7 x 7 + 6 = 55. 7 worlds x 7 free slots in W1 with level keys on, plus 6 extra as a remainder
-    """Number of Star Rod Pieces in the item pool"""
+    """Number of Star Rod Pieces in the item pool."""
     display_name = "Number of Star Rod Pieces"
     range_start = 7
     range_end = 55
     default = 7
 
 class ReqNumStarRod(Range):
-    """Number of Star Rod Pieces required to beat the game"""
+    """Number of Star Rod Pieces required to beat the game."""
     display_name = "Required Number of Star Rod Pieces"
     range_start = 7
-    range_end = 56
+    range_end = 55
     default = 7
 
 class ReqPrcStarRod(Range):
-    """Percent of Star Rod Pieces required to beat the game. Set to 0 to use Required Number instead"""
+    """Percent of Star Rod Pieces required to beat the game. Set to 0 to use Required Number instead."""
     display_name = "Required Percent of Star Rod Pieces"
     range_start = 0
     range_end = 100
@@ -65,7 +65,8 @@ class AdvancedLogic(Toggle):
 
 class LockLevels(Toggle):
     """Lock individual levels until a key item is obtained. Adds a level key for each of the 39 levels to the item pool.
-    You will start with a key for one of the levels in world 1, chosen at random"""
+    You will start with at least one key for one of the levels in World 1, chosen at random.
+    With higher number of required Star Rod Pieces, you will start with more keys, up to all 4 World 1 keys at >49 required pieces."""
     display_name = 'Lock Levels'
 
 class LockBonusDoors(DefaultOnToggle): #instead of setting the default of the Toggle option to "true", you must use this alt object to set a toggle option as true by default (ugh)

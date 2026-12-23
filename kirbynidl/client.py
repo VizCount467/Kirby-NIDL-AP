@@ -178,13 +178,15 @@ def cmd_show_OWdoors(self):
     "List all unlocked Overworld doors by World"
     client = self.ctx.client_handler
     client_logger.info('Listing all currently unlocked doors in the Overworld:')
+    logger.info(f'DEBUG: locked door names is:\n {client.locked_door_names}')
     for i in range(7):
         do_print_gap = False
         if self.ctx.slot_data.get("lock_levels") == True: #List unlocked levels if the lock levels option is on
             for j in range(LEVELS_PER_WORLD_INDEX[i]):
-                dn = WORLD_NAMES_INDEXED[i] + ' ' + str(j+1)
+                dn = WORLD_NAMES_INDEXED[i] + ' Level ' + str(j+1)
                 if not dn in client.locked_door_names:
                     client_logger.info(dn)
+                    do_print_gap = True
         for sd in SIDE_DOORS_PER_WORLD[i]:
             dn = WORLD_NAMES_INDEXED[i] + ' ' + SIDE_DOOR_MAP[int(sd)-1]
             if not dn in client.locked_door_names:
@@ -221,27 +223,31 @@ def cmd_show_abilitities_levels(self, in_str: str = ''): #How does a command wit
                     if ctx.slot_data.get("enemy_ability_map")[enemy][0] == clean_inp and not enemy in Dupe_enemies:
                         client_logger.info(enemy)
     else:
-        if not clean_inp in client.level_shuffle_map_inverted:
+        if not ctx.slot_data.get('level_shuffle'):
+            client_logger.info('Level shuffle is not active! All level entrances are vanilla.')
+        elif not clean_inp in client.level_shuffle_map_inverted:
             client_logger.info(f'Level "{clean_inp}" is not a valid KNiDL level code')
-        source_str = client.level_shuffle_map_inverted[clean_inp]
-        source_world = source_str.split('-')[0]
-        source_level= source_str.split('-')[1]
-
-        #Calc whether we can access this world or not
-        if ctx.slot_data.get('req_pieces_prc') == 0:
-            req_pieces = ctx.slot_data.get('req_pieces_num')
         else:
-            req_pieces = int(ctx.slot_data.get('req_pieces_prc')/100 * ctx.slot_data.get('pieces_in_pool'))
-        #Calculate the required pieces for each boss
-        req_pieces_per_boss = int(req_pieces/7)
-        pool_pieces = ctx.slot_data.get('pieces_in_pool')
-        star_rod_pieces_received = sum(1 for i in ctx.items_received if ITEM_ID_TO_NAME[i.item] == 'Star Rod Piece')
-        highest_clearable_world = star_rod_pieces_received//req_pieces_per_boss #2 -> W3 unlocked
+            source_str = client.level_shuffle_map_inverted[clean_inp]
+            source_world = source_str.split('-')[0]
+            source_level= source_str.split('-')[1]
 
-        if highest_clearable_world+1 <= source_world:
-            client_logger.info(f'Level {clean_inp} is located at {WORLD_NAMES_INDEXED[source_world-1]} {source_level}')
-        else:
-            client_logger.info(f'Level {clean_inp} is not yet unlocked in the Overworld.')
+            #Calc whether we can access this world or not
+            if ctx.slot_data.get('req_pieces_prc') == 0:
+                req_pieces = ctx.slot_data.get('req_pieces_num')
+            else:
+                req_pieces = int(ctx.slot_data.get('req_pieces_prc')/100 * ctx.slot_data.get('pieces_in_pool'))
+            #Calculate the required pieces for each boss
+            req_pieces_per_boss = int(req_pieces/7)
+            pool_pieces = ctx.slot_data.get('pieces_in_pool')
+            star_rod_pieces_received = sum(1 for i in ctx.items_received if ITEM_ID_TO_NAME[i.item] == 'Star Rod Piece')
+            highest_clearable_world = star_rod_pieces_received//req_pieces_per_boss #2 -> W3 unlocked
+
+            #Actually print the location if unlocked
+            if highest_clearable_world+1 <= source_world:
+                client_logger.info(f'Level {clean_inp} is located at {WORLD_NAMES_INDEXED[source_world-1]} {source_level}')
+            else:
+                client_logger.info(f'Level {clean_inp} is not yet unlocked in the overworld.')
 
 
 #List of custom commands allowed by the client
@@ -492,13 +498,6 @@ class KirbyNIDLClient(BizHawkClient):
                     for (source,dest) in ctx.slot_data.get('level_shuffle_map').items():
                         self.level_shuffle_map_inverted[dest] = source
 
-
-            #Add level doors to the locked door list, if the option is on
-            if ctx.slot_data.get("lock_levels") == True:
-                for i in range(7):
-                    for j in range(LEVELS_PER_WORLD_INDEX[i]):
-                        self.locked_door_names.add(f'{WORLD_NAMES_INDEXED[i]} Level {j+1}')
-
             #If death link Option is true, enable death link
             if ctx.slot_data.get('death_link') == True:
                 self.deathLink.enabled = True
@@ -570,6 +569,12 @@ class KirbyNIDLClient(BizHawkClient):
                      (KIRBY_MAX_HP_ADR,[hp_val],'EWRAM')
                      ]
                 )
+
+                #Add level doors to the locked door list, if the option is on
+                if ctx.slot_data.get("lock_levels") == True:
+                    for i in range(7):
+                        for j in range(LEVELS_PER_WORLD_INDEX[i]):
+                            self.locked_door_names.add(f'{WORLD_NAMES_INDEXED[i]} Level {j+1}')
 
                 self.initial_flags_written = True
                 self.level_status_updated = True
