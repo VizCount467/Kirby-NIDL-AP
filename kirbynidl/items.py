@@ -192,8 +192,7 @@ def create_all_items(world: KirbyNIDLWorld) -> None:
                     dest_w = 1
                     dest_l = choice
                 sphere1_loc_count += SPHERE1_LOCS_PER_LEVEL[dest_w-1][dest_l-1]
-            #if not sphere0_level_choices in [[1],[3],[1,3]]: #avoid these restrictive combinations
-            if True: 
+            if sphere1_loc_count > req_pieces_per_boss: 
                 sphere1_loc_count_satisfied = True
             
         sphere0_level_ids = [choice + 310 for choice in sphere0_level_choices] #ie, 1-1 = 311

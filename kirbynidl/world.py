@@ -123,8 +123,8 @@ class KirbyNIDLWorld(World):
                     dest_str = self.level_shuffle_map[f'{w+1}-{l+1}'] #Find the destination level of the source level door
                     dest_w = int(dest_str.split('-')[0])
                     dest_l = int(dest_str.split('-')[1])
-                    dest_level_region = self.multiworld.get_region(f'{WORLD_NAMES_INDEXED[dest_w-1]} {dest_l}') #find every location in the destination level region
-                    for dest_location in dest_level_region.locations(): 
+                    dest_level_region = self.multiworld.get_region(f'{WORLD_NAMES_INDEXED[dest_w-1]} {dest_l}', self.player) #find every location in the destination level region
+                    for dest_location in dest_level_region.locations: 
                         extended_hint_data[dest_location.address] = source_name #Assign the source door's name (ie Vegetable Valley 1) to the key of the destination location's "address"
             hint_data[self.player] = extended_hint_data
                     

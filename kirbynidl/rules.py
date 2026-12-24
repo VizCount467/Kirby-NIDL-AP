@@ -489,85 +489,49 @@ def set_all_location_rules(world: KirbyNIDLWorld) -> None:
         )
 
     ###WORLD 5
-    ##5-5 Cannon
-    if world.options.advanced_logic and not world.options.ability_shuffle:
+    ##5-5 Cannon 
+    #With advanced logic, the blocks can be inhaled. Therefore, any fuse lighter is fine, whether or not abilities are shuffled
+    if world.options.advanced_logic:
+        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                lambda state, : can_light_fuse(state,world)
+        )
+    elif not world.options.advanced_logic and not world.options.ability_shuffle: 
         set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
                 lambda state, : 
-                #Condition 1: any fuse lighter (that's not Crash) and Hi-Jump
-                (can_use_any_ability(state, world, ('Fire','Laser')) and can_use_ability(state, world, 'Hi-Jump')
+                (can_use_any_ability(state, world, ('Fire','Laser')) and can_use_ability(state, world, 'Hi-Jump') #intended: light the fuse, then quickly Hi-Jump to break the blocks
                 ) or
-                #Condition 2: Burning
-                (can_use_ability(state, world, 'Burning')
+                (can_use_ability(state, world, 'Burning') #Use Burning to break the blocks, then light the fuse
                 ) or
-                #Condition 3: Any of a set of abilities that can break the blocks and Fire. Advanced allows parasol, which is fairly tricky
-                (can_use_ability(state,world,'Fire') and can_use_any_ability(state,world,(
-                        'Spark','Sword','Freeze','Needle','Hammer','Throw','Parasol'
-                ))
+                (can_use_ability(state,world,'Fire') and can_use_any_ability(state,world,('Spark','Sword','Freeze','Needle','Hammer','Throw')) #Break the blocks, then use Fire from the Hot Head
                 )
         )
-    elif not world.options.advanced_logic and not world.options.ability_shuffle: #Basic Logic removes Parasol to break the blocks
-        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
-                lambda state, : 
-                (can_use_any_ability(state, world, ('Fire','Laser')) and can_use_ability(state, world, 'Hi-Jump')
-                ) or
-                (can_use_ability(state, world, 'Burning')
-                ) or
-                (can_use_ability(state,world,'Fire') and can_use_any_ability(state,world,(
-                        'Spark','Sword','Freeze','Needle','Hammer','Throw'
-                ))
+    elif not world.options.advanced_logic and world.options.ability_shuffle:
+        #Case 1. A fuse lighter is on the Hot Head. Bring in a block breaker, clear the blocks, then use the Hot Head's ability. Note that in ALL cases, burning access is a valid rule
+        if world.enemy_ability_map['Hot Head'][0] in ('Fire','Laser','UFO'):
+                set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                        lambda state, : 
+                        (can_use_ability(state, world, 'Burning')
+                        ) or
+                        (can_use_ability(state,world,world.enemy_ability_map['Hot Head'][0]) and can_use_any_ability(state,world,(
+                                'Spark','Sword','Freeze','Needle','Hammer','Throw'
+                        ))
+                        )
                 )
-        )
-    elif world.options.ability_shuffle:
-        if not world.options.advanced_logic:
-                #Case 1. A fuse lighter is on the Hot Head. Bring in a block breaker, clear the blocks, then use the Hot Head's ability. Note that in ALL cases, burning access is a valid rule
-                if world.enemy_ability_map['Hot Head'][0] in ('Fire','Laser','UFO'):
-                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
-                                lambda state, : 
-                                (can_use_ability(state, world, 'Burning')
-                                ) or
-                                (can_use_ability(state,world,world.enemy_ability_map['Hot Head'][0]) and can_use_any_ability(state,world,(
-                                        'Spark','Sword','Freeze','Needle','Hammer','Throw'
-                                ))
-                                )
+        #Case 2. Hi-Jump is in the room. Use a fuse lighter and then Hi-Jump to quickly get to the cannon
+        elif world.enemy_ability_map['Hot Head'][0] == 'Hi-Jump' or world.enemy_ability_map['Starman'][0] == 'Hi-Jump':
+                set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
+                        lambda state, : 
+                        (can_use_ability(state, world, 'Burning')
+                        ) or
+                        (can_use_ability(state,world,'Hi-Jump') and can_use_any_ability(state,world,(
+                                'Fire','Laser'
+                        ))
                         )
-                #Case 2. Hi-Jump is in the room. Use a fuse lighter and then Hi-Jump to quickly get to the cannon
-                elif world.enemy_ability_map['Hot Head'][0] == 'Hi-Jump' or world.enemy_ability_map['Starman'][0] == 'Hi-Jump':
-                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
-                                lambda state, : 
-                                (can_use_ability(state, world, 'Burning')
-                                ) or
-                                (can_use_ability(state,world,'Hi-Jump') and can_use_any_ability(state,world,(
-                                        'Fire','Laser'
-                                ))
-                                )
-                        )
-                #Case 3. Neither a fuse lighter nor Hi-Jump in the room; you must use burning
-                else:
-                     set_rule(world.get_location("Yogurt Yard 5 - Big Switch"), lambda state, : can_use_ability(state, world,  'Burning'))
+                )
+        #Case 3. Neither a fuse lighter nor Hi-Jump in the room; you must use burning
+        else:
+                set_rule(world.get_location("Yogurt Yard 5 - Big Switch"), lambda state, : can_use_ability(state, world,  'Burning'))
                      
-        if world.options.advanced_logic: #Advanced Logic adds Parasol as a Block Breaker, Crash as fuse lighter
-                if world.enemy_ability_map['Hot Head'][0] in ('Fire','Laser','Crash','UFO'):
-                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
-                                lambda state, : 
-                                (can_use_ability(state, world, 'Burning')
-                                ) or
-                                (can_use_ability(state,world,world.enemy_ability_map['Hot Head'][0]) and can_use_any_ability(state,world,(
-                                        'Spark','Sword','Freeze','Needle','Hammer','Throw','Parasol'
-                                ))
-                                )
-                        )
-                elif world.enemy_ability_map['Hot Head'][0] == 'Hi-Jump' or world.enemy_ability_map['Starman'][0] == 'Hi-Jump':
-                        set_rule(world.get_location("Yogurt Yard 5 - Big Switch"),
-                                lambda state, : 
-                                (can_use_ability(state, world, 'Burning')
-                                ) or
-                                (can_use_ability(state,world,'Hi-Jump') and can_use_any_ability(state,world,(
-                                        'Fire','Laser'
-                                ))
-                                )
-                        )
-                else:
-                     set_rule(world.get_location("Yogurt Yard 5 - Big Switch"), lambda state, : can_use_ability(state, world,  'Burning'))
 
     ##5-6 Big Switch. 
     #Can use UFO OR Hammer if ability shuffle is on and UFO is in the level

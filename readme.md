@@ -66,29 +66,6 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 
 ## Latest Updates (See Releases for Full Changelog)
 
-- 11/2/26
-    - Begin building enemy ability shuffle (rules need finalizing, no patching yet)
-    - Fix UFO logic for 2-3 1up
-    - Updated 7-5 Cannon logic again to require Fire AND Burning on normal logic (so the Player can use their preference)
-- 11/30/26
-    - Confirm AP 0.6.8 compatiblity 
-    - Finish enemy ability shuffle rules, confirm stable generation
-    - Add ability-less 4-4 wheel race to advanced logic
-    - Add writing of randomized ability table to spoiler log
-- 12/1/26
-    - Begin Ability Shuffle Testing
-    - Add Ability Plando Option for Ability Shuffle Testing
-    - Fix Advanced Logic Test #4
-- 12/2/26
-    - Continue debugging Ability Shuffle and Ability Shuffle tests
-- 12/3/26
-    - Complete Debugging for Ability Shuffle Logic.
-- 12/7/26
-    - Add at-gen / at-patch token writing for Ability Shuffle. QA to follow. 
-- 12/8/26
-    - Add missing arena/museum enemy region rules
-    - Add "Mike Correction" procedure in Client.py for Mike to work with Ability Shuffle
-    - Prep Docs for Release
 - 12/9/26
     - Add hook for level entrance redirection in ASM for level shuffle
 - 12/14/26
@@ -115,6 +92,9 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - QA
     - Allow /find level to work on any level, regardless of progression status
     - Handle extended hint information with level shuffle. 
+- 12/24/26
+    - Final QA
+    - Revise Advanced logic for 5-5 cannon/Big Switch
 
 ## Credits and Shout-Outs
 
