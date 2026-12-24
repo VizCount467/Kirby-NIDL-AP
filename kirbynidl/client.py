@@ -147,8 +147,9 @@ def cmd_show_starrod(self):
     else:
         client_logger.info(f'You need {req_pieces} Pieces to enter the Final Boss Door.')
     if highest_clearable_world < 6:
+        client_logger.info(f'Boss Doors up to World {highest_clearable_world} are unlocked.')
         client_logger.info(
-            f'You need {req_pieces_per_boss - star_rod_pieces_received%req_pieces_per_boss} more Pieces to enter the next Boss Door in World {highest_clearable_world+1}.'
+            f'You need {req_pieces_per_boss - star_rod_pieces_received%req_pieces_per_boss} more Pieces to enter the next Locked Boss Door in World {highest_clearable_world+1}.'
         )
     else:
         client_logger.info('All other boss doors and levels are unlocked.')
@@ -178,7 +179,6 @@ def cmd_show_OWdoors(self):
     "List all unlocked Overworld doors by World"
     client = self.ctx.client_handler
     client_logger.info('Listing all currently unlocked doors in the Overworld:')
-    logger.info(f'DEBUG: locked door names is:\n {client.locked_door_names}')
     for i in range(7):
         do_print_gap = False
         if self.ctx.slot_data.get("lock_levels") == True: #List unlocked levels if the lock levels option is on
@@ -224,30 +224,14 @@ def cmd_show_abilitities_levels(self, in_str: str = ''): #How does a command wit
                         client_logger.info(enemy)
     else:
         if not ctx.slot_data.get('level_shuffle'):
-            client_logger.info('Level shuffle is not active! All level entrances are vanilla.')
+            client_logger.info('Level shuffle is not active! All level entrances are Vanilla.')
         elif not clean_inp in client.level_shuffle_map_inverted:
             client_logger.info(f'Level "{clean_inp}" is not a valid KNiDL level code')
         else:
             source_str = client.level_shuffle_map_inverted[clean_inp]
-            source_world = source_str.split('-')[0]
-            source_level= source_str.split('-')[1]
-
-            #Calc whether we can access this world or not
-            if ctx.slot_data.get('req_pieces_prc') == 0:
-                req_pieces = ctx.slot_data.get('req_pieces_num')
-            else:
-                req_pieces = int(ctx.slot_data.get('req_pieces_prc')/100 * ctx.slot_data.get('pieces_in_pool'))
-            #Calculate the required pieces for each boss
-            req_pieces_per_boss = int(req_pieces/7)
-            pool_pieces = ctx.slot_data.get('pieces_in_pool')
-            star_rod_pieces_received = sum(1 for i in ctx.items_received if ITEM_ID_TO_NAME[i.item] == 'Star Rod Piece')
-            highest_clearable_world = star_rod_pieces_received//req_pieces_per_boss #2 -> W3 unlocked
-
-            #Actually print the location if unlocked
-            if highest_clearable_world+1 <= source_world:
-                client_logger.info(f'Level {clean_inp} is located at {WORLD_NAMES_INDEXED[source_world-1]} {source_level}')
-            else:
-                client_logger.info(f'Level {clean_inp} is not yet unlocked in the overworld.')
+            source_world = int(source_str.split('-')[0])
+            source_level= int(source_str.split('-')[1])
+            client_logger.info(f'Level {clean_inp} is located at {WORLD_NAMES_INDEXED[source_world-1]} {source_level}')
 
 
 #List of custom commands allowed by the client
@@ -574,10 +558,12 @@ class KirbyNIDLClient(BizHawkClient):
                 if ctx.slot_data.get("lock_levels") == True:
                     for i in range(7):
                         for j in range(LEVELS_PER_WORLD_INDEX[i]):
-                            self.locked_door_names.add(f'{WORLD_NAMES_INDEXED[i]} Level {j+1}')
+                            key_name = f'{WORLD_NAMES_INDEXED[i]} {j+1} Key'
+                            if not key_name in [ITEM_ID_TO_NAME[m.item] for m in ctx.items_received]: #account for starting sphere 0 keys
+                                self.locked_door_names.add(f'{WORLD_NAMES_INDEXED[i]} Level {j+1}')
 
                 self.initial_flags_written = True
-                self.level_status_updated = True
+                #self.level_status_updated = True
 
             #If on the world intro cutscene, update level and switch clear flags based on the number of bosses beaten
             ##Note on checked locations: checked_locations is the server state variable, locations_checked is the local state variables. Yes, that's terrible

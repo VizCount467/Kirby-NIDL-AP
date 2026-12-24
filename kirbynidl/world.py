@@ -1,6 +1,6 @@
 ##world.py -- implements the AP World class, which is the master Class for the generation
 from collections.abc import Mapping
-from typing import Any, ClassVar, TextIO
+from typing import Any, ClassVar, TextIO, Dict
 import pkgutil, os
 # Imports of base Archipelago modules must be absolute.
 from worlds.AutoWorld import World
@@ -8,7 +8,7 @@ from BaseClasses import MultiWorld
 
 # Imports of your world's files must be relative.
 from . import items, locations, regions, rules, web_world, rom
-from .regions import ENEMY_ABILITY_MAP
+from .regions import ENEMY_ABILITY_MAP, WORLD_NAMES_INDEXED, LEVELS_PER_WORLD_INDEX
 from .rom import KirbyNIDLPatch, write_tokens
 from . import options as kirbynidl_options  # rename due to a name conflict with World.options
 import copy
@@ -112,3 +112,20 @@ class KirbyNIDLWorld(World):
             spoiler_handle.write(f"\nKNiDL Level Shuffle: ({self.multiworld.get_player_name(self.player)}):\n")
             for (source,dest) in self.level_shuffle_map.items():
                 spoiler_handle.write(f"{source} -> {dest}\n")
+
+    #Handle including the shuffled entrance information in hinted locations
+    def extend_hint_information(self, hint_data: Dict[int, Dict[int, str]]) -> None:
+        if self.options.level_shuffle:
+            extended_hint_data = {}
+            for w in range(7): #Iterate though every possible level region
+                for l in range(LEVELS_PER_WORLD_INDEX[w]):
+                    source_name = f'{WORLD_NAMES_INDEXED[w]} {l+1}'
+                    dest_str = self.level_shuffle_map[f'{w+1}-{l+1}'] #Find the destination level of the source level door
+                    dest_w = int(dest_str.split('-')[0])
+                    dest_l = int(dest_str.split('-')[1])
+                    dest_level_region = self.multiworld.get_region(f'{WORLD_NAMES_INDEXED[dest_w-1]} {dest_l}') #find every location in the destination level region
+                    for dest_location in dest_level_region.locations(): 
+                        extended_hint_data[dest_location.address] = source_name #Assign the source door's name (ie Vegetable Valley 1) to the key of the destination location's "address"
+            hint_data[self.player] = extended_hint_data
+                    
+

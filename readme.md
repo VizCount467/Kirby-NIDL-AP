@@ -60,6 +60,7 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 ## Known Bugs and Issues
 
 - The game may crash at the GBA BIOS. Set Bizhawk to skip the BIOS if this is a problem for you.
+- With Level Shuffle active, Kirby may do the flag plant + wall destroying cutscene in the overworld for shuffled levels in worlds that haven't been "unlocked" yet. This should have no effect on gameplay and be purely graphical.
 - Getting grabbed by certain midbosses with invincibility active may still hurt Kirby (and can make the invincibility theme play until the next room)
 - The interaction of savestates and the various client-dependent game interactions is completely unknown -- use save states at your own risk!
 
@@ -110,6 +111,10 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Debug and QA level lock. 
     - Add procedure for giving more than 1 sphere 0 key with level lock and high required piece count, to prevent fill errors
     - Change name of first location in 4-5
+- 12/23/26
+    - QA
+    - Allow /find level to work on any level, regardless of progression status
+    - Handle extended hint information with level shuffle. 
 
 ## Credits and Shout-Outs
 

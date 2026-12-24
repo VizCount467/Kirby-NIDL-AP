@@ -140,5 +140,5 @@ Starting a new file with collected items will cause all collected items to be aw
 
 - `/find {ability}`
     Lists all enemies that yield the specified Copy Ability, ie "/find Hammer", if that ability has been unlocked. Works with or without ability shuffle on.
-    Also shows the door that leads to a specified level, ie "/find 1-1" if level shuffle is on, but only if that door can be reached with the current Star Rod pieces
+    Also shows the door that leads to a specified level, ie "/find 1-1" if level shuffle is on. 
 
