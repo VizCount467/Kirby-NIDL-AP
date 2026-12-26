@@ -16,7 +16,7 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 ## Features Currently Implemented
 
 - Locations
-    - All level clears
+    - All Level Clears
     - All World Bosses
     - All in-level consumable items (Pep Drinks, 1ups, Candy, Maxim Tomatoes)
     - All Big Switches
@@ -39,23 +39,23 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
     - Start with all Copy Abilities and/or bonus doors unlocked, if desired
     - Toggle obscure/difficult tricks in location logic
     - Skip Bosses with the Warp Star Station and play Worlds out of order
-    - (NEW!) Randomize the abilities given by all enemies!
+    - Randomize the abilities given by all enemies
+    - (NEW!) Shuffle the order of all normal levels in the game
+    - (NEW!) Lock individual levels behind Key items
     - Death Link!
 
 ## Features Planned To be Implemented
-- Level Shuffle
 - Kirby Palette changer (implemented in other randomizers of the game)
+- Minigame checks
+- Alternate Boss Rush Goal condition
 
 ## Speculative Features
 
-- Locations
-    - Win minigames in specific worlds
-- Items
-    - Unlock individual levels (complicates ability logic)
 - Option to play as Meta Knight (Kirby still plays the final boss? Stop at Dedede?)
 - Trap items (Sleep Trap, Explosion Trap...)
 - Energy Link Support
 - On-Screen AP Text (via either the nightmare defeated story narration or the label that appears at the top of the screen in each overworld lobby) (maybe the credits too??)
+- Moveset Rando (inhale, float, swim, et.)
 
 ## Known Bugs and Issues
 
