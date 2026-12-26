@@ -95,6 +95,8 @@ Also check out the [Poptracker by Blakel](https://github.com/blakelmenakle/KNiDL
 - 12/24/26
     - Final QA
     - Revise Advanced logic for 5-5 cannon/Big Switch
+- 12/26/26
+    - Prepare for release
 
 ## Credits and Shout-Outs
 

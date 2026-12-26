@@ -23,7 +23,7 @@ Finally, use savestates as your own risk!
 ### Notes on Ability Logic: 
 - Logic will expect you to take abilities from one level to another. If you have access to an ability anywhere, the logic expects you to be able to use it anywhere
 - Light is logically required for the 4-6 Big Switch, but NOT for the 3-6 1up. Of course, you can get the 4-6 Big Switch any time if you know where it is
-- Items placed behind gordos or spikes will expect you to have an ability like Burning that allows obtaining them without getting hit. Damage boosts are considered OOL, even on the "Advanced Logic" setting. 
+- Items placed behind Gordos or spikes will expect you to have an ability like Burning that allows obtaining them without getting hit. Damage boosts are considered OOL, even on the "Advanced Logic" setting. 
 
 ### Notes on Mixes: 
 - No locked abilities can be obtained through the mix roulette, only unlocked abilities. 
@@ -75,7 +75,7 @@ Starting a new file with collected items will cause all collected items to be aw
     Use this option if you want a less linear progression through the game. 
 
 - `Advanced Logic`
-    Incorporates several difficult, obscure, or unintuitive tricks into item placement logic. Examples include
+    Incorporates difficult, obscure, or unintuitive tricks into item placement logic. Examples include
     - Using a double star from inhaling two enemies at once to destroy metal blocks
     - Using Crash to light fuses
     - Breaking metal blocks with inconvenient placement using unideal abilities (ie, 6-6 Big Switch with Wheel)
@@ -140,5 +140,5 @@ Starting a new file with collected items will cause all collected items to be aw
 
 - `/find {ability}`
     Lists all enemies that yield the specified Copy Ability, ie "/find Hammer", if that ability has been unlocked. Works with or without ability shuffle on.
-    Also shows the door that leads to a specified level, ie "/find 1-1" if level shuffle is on. 
+    Also shows the door that leads to a specified level, ie "/find 1-1", if level shuffle is on. 
 
